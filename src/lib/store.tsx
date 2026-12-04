@@ -76,7 +76,9 @@ interface AdminContextType {
 
   isSupabaseLive: boolean;
   supabaseMessage: string;
+  dataError: string;
   recheckSupabase: () => Promise<void>;
+  refreshData: () => Promise<void>;
 
   sellers: Seller[];
   products: Product[];
@@ -173,6 +175,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   const [isSupabaseLive, setIsSupabaseLive] = useState(false);
   const [supabaseMessage, setSupabaseMessage] = useState('Checking database status...');
+  const [dataError, setDataError] = useState('');
 
   // Helper for auth headers
   const getAdminAuthHeaders = async (contentType = true) => {
@@ -195,6 +198,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         supabase.from('locations').select('*'),
         supabase.from('categories').select('*'),
       ]);
+      setDataError('');
 
       const locationMap: Record<string, KurdishCity> = {};
       if (!locError && locData) {
@@ -238,30 +242,46 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       }
 
       // 2. Fetch Sellers
-      const { data: dbSellers, error: sellersError } = await supabase.from('sellers').select('*');
-      if (!sellersError && dbSellers) {
-        const mappedSellers: Seller[] = dbSellers.map((s: Record<string, any>) => ({
-          id: s.id,
-          name_ku: s.name_ku || s.name_en || '',
-          name_en: s.name_en || s.name_ku || '',
-          name_ar: s.name_ar || s.name_en || '',
-          owner_name: s.owner_name || s.name_en || '',
-          owner_id: s.owner_id,
-          phone: s.phone || '',
-          whatsapp: s.whatsapp || '',
-          city: (locationMap[s.location_id] || 'Sulaymaniyah') as KurdishCity,
-          bazaar_name: s.address || s.bazaar_name || '',
-          address_details: s.address || '',
-          facade_image_url: s.facade_image_url || s.logo_url || '',
-          logo_url: s.logo_url || '',
-          verification_status: (s.verification_status as VerificationStatus) || 'unverified',
-          application_status: s.application_status,
-          transparency_score: s.verification_status === 'verified' ? 95 : 65,
-          notes: s.description_en || s.notes || '',
-          is_active: s.is_active !== false,
-          created_at: s.created_at || new Date().toISOString(),
-          updated_at: s.updated_at || new Date().toISOString(),
-        }));
+      const { data: dbSellers, error: sellersError } = await supabase
+        .from('sellers')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (sellersError) {
+        setDataError(prev => [prev, `Sellers: ${sellersError.message}`].filter(Boolean).join(' | '));
+      } else if (dbSellers) {
+        const mappedSellers: Seller[] = dbSellers.map((s: Record<string, any>) => {
+          const fallbackName = s.name_ku || s.name_en || s.name_ar || s.name || s.store_name || s.business_name || s.owner_name || '';
+          const derivedStatus: VerificationStatus = s.verification_status
+            ? (s.verification_status as VerificationStatus)
+            : s.application_status === 'approved'
+              ? 'verified'
+              : s.application_status === 'suspended'
+                ? 'suspended'
+                : 'pending';
+
+          return {
+            id: s.id,
+            name_ku: s.name_ku || fallbackName,
+            name_en: s.name_en || fallbackName,
+            name_ar: s.name_ar || fallbackName,
+            owner_name: s.owner_name || fallbackName,
+            owner_id: s.owner_id,
+            phone: s.phone || '',
+            whatsapp: s.whatsapp || '',
+            city: (locationMap[s.location_id] || s.city || 'Sulaymaniyah') as KurdishCity,
+            bazaar_name: s.address || s.bazaar_name || '',
+            address_details: s.address || '',
+            facade_image_url: s.facade_image_url || s.logo_url || '',
+            logo_url: s.logo_url || '',
+            verification_status: derivedStatus,
+            application_status: s.application_status,
+            transparency_score: derivedStatus === 'verified' ? 95 : 65,
+            notes: s.description_en || s.notes || '',
+            is_active: s.is_active !== false,
+            created_at: s.created_at || new Date().toISOString(),
+            updated_at: s.updated_at || new Date().toISOString(),
+          };
+        });
         setSellers(mappedSellers);
       }
 
@@ -437,9 +457,13 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     const res = await checkSupabaseHealth();
     setIsSupabaseLive(res.connected);
     setSupabaseMessage(res.message);
-    if (res.connected) {
+    if (isSupabaseConfigured && supabase) {
       await loadDataFromSupabase();
     }
+  };
+
+  const refreshData = async () => {
+    await loadDataFromSupabase();
   };
 
   // Mount check, purge legacy demo caches, and load live data
@@ -455,7 +479,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       if (isMounted) {
         setIsSupabaseLive(res.connected);
         setSupabaseMessage(res.message);
-        if (res.connected) {
+        if (isSupabaseConfigured && supabase) {
           void loadDataFromSupabase();
         }
       }
@@ -464,6 +488,13 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       isMounted = false;
     };
   }, []);
+
+  // Re-fetch live data when navigating between primary sections
+  useEffect(() => {
+    if (isSupabaseConfigured && supabase && (currentView === 'overview' || currentView === 'sellers' || currentView === 'products')) {
+      void Promise.resolve().then(() => loadDataFromSupabase());
+    }
+  }, [currentView]);
 
   // Supabase Realtime channel setup
   useEffect(() => {
@@ -982,7 +1013,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         setCurrentView,
         isSupabaseLive,
         supabaseMessage,
+        dataError,
         recheckSupabase,
+        refreshData,
         sellers,
         products,
         subscriptions,

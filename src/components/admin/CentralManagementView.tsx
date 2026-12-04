@@ -427,13 +427,15 @@ function MarketplaceRecordsTable({
 
 export function CentralManagementView({ section }: CentralManagementViewProps) {
   const { 
+    t,
     language, 
     subscriptions, 
     manageSubscription, 
     sellers, 
     payments, 
     updateOrderStatus, 
-    issueOrderRefund 
+    issueOrderRefund,
+    refreshData,
   } = useAdmin();
   const copy = adminPanelTranslations[language];
 
@@ -441,6 +443,7 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [reloadTick, setReloadTick] = useState(0);
   const [canManageRoles, setCanManageRoles] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -459,7 +462,10 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
     let active = true;
 
     const load = async () => {
-      if (active) setError('');
+      if (active) {
+        setError('');
+        setLoading(true);
+      }
       if (!supabase) {
         if (active) {
           setError(copy.supabaseNotConfigured);
@@ -476,44 +482,49 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
             .select('role')
             .eq('id', currentAuth.user.id)
             .maybeSingle();
-          setCanManageRoles(['super_admin', 'superadmin'].includes(String(currentProfile?.role || '').toLowerCase()));
+          if (active) {
+            setCanManageRoles(['super_admin', 'superadmin'].includes(String(currentProfile?.role || '').toLowerCase()));
+          }
         }
         const [profileResult, sellerResult, supplierResult] = await Promise.all([
-          supabase
-            .from('profiles')
-            .select('id, role, full_name, account_status, suspended_reason, suspended_at')
-            .order('id')
-            .limit(500),
-          supabase.from('sellers').select('owner_id, name_en, application_status'),
-          supabase.from('supplier_applications').select('applicant_id, business_name, status'),
+          supabase.from('profiles').select('*').limit(500),
+          supabase.from('sellers').select('*').limit(500),
+          supabase.from('supplier_applications').select('*').limit(500),
         ]);
 
         const queryErrors = [profileResult.error, sellerResult.error, supplierResult.error].filter(
           (queryError): queryError is NonNullable<typeof queryError> => Boolean(queryError)
         );
-        if (queryErrors.length) setError(queryErrors.map(q => q.message).join(' '));
+        if (active && queryErrors.length) setError(queryErrors.map(q => q.message).join(' '));
 
         const businessMap = new Map<string, string[]>();
-        for (const seller of sellerResult.data || []) {
-          if (!seller.owner_id) continue;
-          const names = businessMap.get(seller.owner_id) || [];
-          names.push(`Store: ${seller.name_en || 'Unnamed'} (${seller.application_status || 'status unavailable'})`);
-          businessMap.set(seller.owner_id, names);
+        for (const seller of (sellerResult.data || []) as Record<string, unknown>[]) {
+          const ownerId = typeof seller.owner_id === 'string' ? seller.owner_id : '';
+          if (!ownerId) continue;
+          const names = businessMap.get(ownerId) || [];
+          const storeName = String(seller.name_en || seller.name_ku || seller.name || seller.store_name || 'Unnamed');
+          const status = String(seller.application_status || seller.verification_status || 'pending');
+          names.push(`Store: ${storeName} (${status})`);
+          businessMap.set(ownerId, names);
         }
-        for (const supplier of supplierResult.data || []) {
-          const names = businessMap.get(supplier.applicant_id) || [];
-          names.push(`Supplier: ${supplier.business_name} (${supplier.status})`);
-          businessMap.set(supplier.applicant_id, names);
+        for (const supplier of (supplierResult.data || []) as Record<string, unknown>[]) {
+          const applicantId = typeof supplier.applicant_id === 'string' ? supplier.applicant_id : '';
+          if (!applicantId) continue;
+          const names = businessMap.get(applicantId) || [];
+          names.push(`Supplier: ${String(supplier.business_name || 'Unnamed')} (${String(supplier.status || 'pending')})`);
+          businessMap.set(applicantId, names);
         }
-        setProfiles(
-          (profileResult.data || []).map(profile => ({
-            ...profile,
-            businesses: (businessMap.get(profile.id) || []).join(' · ') || '—',
-          })) as ProfileRow[]
-        );
+        if (active) {
+          setProfiles(
+            (profileResult.data || []).map(profile => ({
+              ...profile,
+              businesses: (businessMap.get(profile.id) || []).join(' · ') || '—',
+            })) as ProfileRow[]
+          );
+        }
       } else if (section === 'subscriptions') {
         // Subscriptions are managed directly through store and Supabase
-        setLoading(false);
+        if (active) setLoading(false);
         return;
       } else {
         const tableBySection: Record<string, string> = {
@@ -529,13 +540,13 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
         if (section === 'stores') {
           const { data, error: queryError } = await supabase
             .from('sellers')
-            .select(
-              'id, owner_id, name_en, name_ku, phone, address, verification_status, application_status, application_reason, application_reviewed_at, application_reviewed_by, is_active, created_at'
-            )
+            .select('*')
             .order('created_at', { ascending: false })
             .limit(500);
-          if (queryError) setError(queryError.message);
-          setRows((data || []) as GenericRow[]);
+          if (active) {
+            if (queryError) setError(queryError.message);
+            setRows((data || []) as GenericRow[]);
+          }
         } else {
           const table = section === 'suppliers' ? 'supplier_applications' : tableBySection[section];
           if (table) {
@@ -638,7 +649,28 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
     };
 
     void load();
-  }, [section, copy.supabaseNotConfigured]);
+
+    const liveSupabase = supabase;
+    if (!liveSupabase) return;
+
+    const channel = liveSupabase
+      .channel(`central-mgmt-${section}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'sellers' }, () => {
+        if (section === 'stores' || section === 'users') void load();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
+        if (section === 'users') void load();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'supplier_applications' }, () => {
+        if (section === 'suppliers' || section === 'users') void load();
+      })
+      .subscribe();
+
+    return () => {
+      active = false;
+      void liveSupabase.removeChannel(channel);
+    };
+  }, [section, copy.supabaseNotConfigured, reloadTick]);
 
   const callAction = async (payload: Record<string, unknown>) => {
     if (!supabase) throw new Error(copy.supabaseNotConfigured);
@@ -666,7 +698,7 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
       setError(copy.enterSuspensionReason);
       return;
     }
-    const template = isSuspended ? copy.confirmReactivateUser : copy.confirmSuspendUser;
+    const template = isSuspended ? copy.confirmReactivate : copy.confirmSuspend;
     const confirmation = fillTemplate(template, { name: profile.full_name || profile.id });
     if (!window.confirm(confirmation)) return;
     try {
@@ -792,20 +824,33 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#18794E]/10 text-[#18794E]">
-          {icon[section]}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#18794E]/10 text-[#18794E]">
+            {icon[section]}
+          </div>
+          <div>
+            <h1 className="text-2xl font-extrabold text-[#202820]">{title[section]}</h1>
+            <p className="text-sm text-[#737373]">
+              {section === 'suppliers'
+                ? copy.suppliersSubtitle
+                : section === 'subscriptions'
+                ? (language === 'ku' ? 'پلانی فرۆشیاران (Free Starter: 5 کاڵا | Pro Merchant: 50 کاڵا، ١٠,٠٠٠ دینار/مانگ)' : 'Merchant plans: Free Starter (5 listings) and Pro Merchant (50 listings, 10,000 IQD/mo)')
+                : copy.pageSubtitle}
+            </p>
+          </div>
         </div>
-        <div>
-          <h1 className="text-2xl font-extrabold text-[#202820]">{title[section]}</h1>
-          <p className="text-sm text-[#737373]">
-            {section === 'suppliers'
-              ? copy.suppliersSubtitle
-              : section === 'subscriptions'
-              ? (language === 'ku' ? 'پلانی فرۆشیاران (Free Starter: 5 کاڵا | Pro Merchant: 50 کاڵا، ١٠,٠٠٠ دینار/مانگ)' : 'Merchant plans: Free Starter (5 listings) and Pro Merchant (50 listings, 10,000 IQD/mo)')
-              : copy.pageSubtitle}
-          </p>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setReloadTick(prev => prev + 1);
+            void refreshData();
+          }}
+          className="flex items-center gap-2 self-start sm:self-auto rounded-xl border border-[#EAE7DF] bg-white px-4 py-2 text-sm font-bold text-[#202820] hover:bg-[#FAF9F6] shadow-xs transition-colors"
+        >
+          <RefreshCw className={`h-4 w-4 text-[#737373] ${loading ? 'animate-spin' : ''}`} />
+          <span>{t.refresh}</span>
+        </button>
       </div>
 
       {error && (
@@ -1196,16 +1241,20 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
                   {rows
                     .filter(row => {
                       const q = search.trim().toLowerCase();
-                      const name = section === 'stores' ? String(row.name_en || row.name_ku || '') : String(row.business_name || '');
-                      const status = String(section === 'stores' ? row.application_status || 'pending' : row.status || 'pending');
+                      const name = section === 'stores'
+                        ? String(row.name_ku || row.name_en || row.name || row.store_name || row.business_name || '')
+                        : String(row.business_name || '');
+                      const status = String(section === 'stores' ? row.application_status || row.verification_status || 'pending' : row.status || 'pending');
                       return (
                         (!q || `${name} ${row.id} ${row.owner_id || row.applicant_id || ''} ${row.phone || ''}`.toLowerCase().includes(q)) &&
                         (statusFilter === 'all' || status === statusFilter)
                       );
                     })
                     .map(row => {
-                      const status = String(section === 'stores' ? row.application_status || 'pending' : row.status || 'pending');
-                      const businessName = section === 'stores' ? row.name_en || row.name_ku : row.business_name;
+                      const status = String(section === 'stores' ? row.application_status || row.verification_status || 'pending' : row.status || 'pending');
+                      const businessName = section === 'stores'
+                        ? (row.name_ku || row.name_en || row.name || row.store_name || row.business_name)
+                        : row.business_name;
                       return (
                         <tr key={row.id}>
                           <td className="px-4 py-3.5">

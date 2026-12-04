@@ -12,6 +12,7 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  RefreshCw,
 } from 'lucide-react';
 import { adminPanelTranslations } from '@/lib/adminPanelTranslations';
 import { getLocalizedCity } from '@/lib/translator';
@@ -41,11 +42,22 @@ export function Navbar({
     sellers,
     products,
     setCurrentView,
+    refreshData,
   } = useAdmin();
   const copy = adminPanelTranslations[language];
 
   const [showNotifications, setShowNotifications] = useState(false);
   const [showQuickAddMenu, setShowQuickAddMenu] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await refreshData();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   const pendingSellers = sellers.filter(s => s.verification_status === 'pending');
   const missingSignalProducts = products.filter(p => p.transparency_score < 70);
@@ -117,6 +129,18 @@ export function Navbar({
             {isSupabaseLive ? t.dbConnected : t.dbMock}
           </span>
         </div>
+
+        {/* Refresh Live Data Button */}
+        <button
+          type="button"
+          onClick={() => void handleRefresh()}
+          disabled={isRefreshing}
+          aria-label={t.refresh}
+          title={t.refresh}
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] text-[#737373] hover:bg-white hover:text-[#171717] transition-colors disabled:opacity-60"
+        >
+          <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+        </button>
 
         {/* Quick Add Dropdown */}
         <div className="relative">

@@ -22,6 +22,7 @@ import {
   Languages,
   Loader2,
   Store,
+  RefreshCw,
 } from 'lucide-react';
 import { downloadCsv, formatIqd } from '@/lib/utils';
 import { ImageUploadDropzone } from '@/components/common/ImageUploadDropzone';
@@ -34,8 +35,9 @@ interface SellersModuleProps {
 }
 
 export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: SellersModuleProps) {
-  const { t, language, sellers, products, updateSellerVerification, updateSeller } = useAdmin();
+  const { t, language, sellers, products, dataError, refreshData, updateSellerVerification, updateSeller } = useAdmin();
   const copy = adminPanelTranslations[language];
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Filters
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -131,6 +133,23 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
 
         <div className="flex items-center gap-2.5">
           <button
+            type="button"
+            onClick={async () => {
+              setIsRefreshing(true);
+              try {
+                await refreshData();
+              } finally {
+                setIsRefreshing(false);
+              }
+            }}
+            disabled={isRefreshing}
+            className="flex items-center gap-2 rounded-xl border border-[#EAE7DF] bg-white px-4 py-2.5 text-sm font-bold text-[#171717] hover:bg-[#FAF9F6] shadow-xs transition-colors disabled:opacity-60"
+          >
+            <RefreshCw className={`h-4 w-4 text-[#737373] ${isRefreshing ? 'animate-spin' : ''}`} />
+            <span>{t.refresh}</span>
+          </button>
+
+          <button
             onClick={handleExportCsv}
             className="flex items-center gap-2 rounded-xl border border-[#EAE7DF] bg-white px-4 py-2.5 text-sm font-bold text-[#171717] hover:bg-[#FAF9F6] shadow-xs transition-colors"
           >
@@ -147,6 +166,12 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
           </button>
         </div>
       </div>
+
+      {dataError && (
+        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-700">
+          {dataError}
+        </div>
+      )}
 
       {/* Filter & Search Bar */}
       <div className="flex flex-col gap-3 rounded-2xl border border-[#EAE7DF] bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
