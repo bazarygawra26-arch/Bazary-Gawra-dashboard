@@ -661,7 +661,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                             name_en: res.nameEn,
                             name_ar: res.nameAr,
                           });
-                        } catch {} finally {
+                        } catch { } finally {
                           setIsTranslatingEdit(false);
                         }
                       }}

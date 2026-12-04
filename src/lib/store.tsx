@@ -386,9 +386,23 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (!aiErr && dbAiEvents) {
-        const textQueries: AiSearchQuery[] = dbAiEvents
-          .filter((e: Record<string, any>) => e.event_type !== 'camera_scan')
-          .map((e: Record<string, any>) => ({
+        type RawAiEvent = {
+          id: string;
+          query_text?: string;
+          detected_location?: string;
+          matching_products_count?: number;
+          detected_category?: string;
+          created_at?: string;
+          is_zero_result?: boolean;
+          event_type?: string;
+          detected_labels?: string[];
+          match_confidence?: number;
+        };
+        const events = dbAiEvents as RawAiEvent[];
+
+        const textQueries: AiSearchQuery[] = events
+          .filter(e => e.event_type !== 'camera_scan')
+          .map(e => ({
             id: e.id,
             query_text: e.query_text || '',
             user_city: (e.detected_location || 'Sulaymaniyah') as KurdishCity,
@@ -398,9 +412,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             status: e.is_zero_result ? 'zero_results' : 'resolved',
           }));
 
-        const cameraScans: AiProductScan[] = dbAiEvents
-          .filter((e: Record<string, any>) => e.event_type === 'camera_scan')
-          .map((e: Record<string, any>) => ({
+        const cameraScans: AiProductScan[] = events
+          .filter(e => e.event_type === 'camera_scan')
+          .map(e => ({
             id: e.id,
             scan_image_url: '',
             detected_labels: Array.isArray(e.detected_labels) ? e.detected_labels : [],
