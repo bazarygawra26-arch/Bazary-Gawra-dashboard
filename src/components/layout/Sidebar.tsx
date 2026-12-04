@@ -3,12 +3,12 @@
 import React from 'react';
 import { useAdmin, AdminView } from '@/lib/store';
 import { adminPanelTranslations } from '@/lib/adminPanelTranslations';
-import { 
-  LayoutDashboard, 
-  Store, 
-  Package, 
-  Sparkles, 
-  MapPin, 
+import {
+  LayoutDashboard,
+  Store,
+  Package,
+  Sparkles,
+  MapPin,
   ShieldCheck,
   Users,
   ShoppingCart,
@@ -69,10 +69,10 @@ export function Sidebar() {
           badgeColor: 'bg-amber-100 text-amber-800 border border-amber-300',
         },
         { id: 'taxonomy', label: t.navTaxonomy, icon: <MapPin className="h-5 w-5" /> },
-        { 
-          id: 'translations', 
-          label: language === 'ku' ? 'زاراوە و وەرگێڕان' : language === 'ar' ? 'المصطلحات والترجمة' : 'Glossary & Translations', 
-          icon: <Languages className="h-5 w-5" /> 
+        {
+          id: 'translations',
+          label: language === 'ku' ? 'زاراوە و وەرگێڕان' : language === 'ar' ? 'المصطلحات والترجمة' : 'Glossary & Translations',
+          icon: <Languages className="h-5 w-5" />
         },
       ],
     },
@@ -84,10 +84,10 @@ export function Sidebar() {
         { id: 'rfqs', label: copy.navRfqs, icon: <ClipboardList className="h-5 w-5" /> },
         { id: 'quotations', label: copy.navQuotations, icon: <ClipboardList className="h-5 w-5" /> },
         { id: 'purchase-orders', label: copy.navPurchaseOrders, icon: <ClipboardCheck className="h-5 w-5" /> },
-        { 
-          id: 'subscriptions', 
-          label: language === 'ku' ? 'بەشداریکردن و داهات' : language === 'ar' ? 'الاشتراكات والإيرادات' : 'Subscriptions & Revenue', 
-          icon: <CreditCard className="h-5 w-5" /> 
+        {
+          id: 'subscriptions',
+          label: language === 'ku' ? 'بەشداریکردن و داهات' : language === 'ar' ? 'الاشتراكات والإيرادات' : 'Subscriptions & Revenue',
+          icon: <CreditCard className="h-5 w-5" />
         },
       ],
     },
@@ -154,11 +154,10 @@ export function Sidebar() {
                         key={item.id}
                         onClick={() => setCurrentView(item.id)}
                         aria-current={isActive ? 'page' : undefined}
-                        className={`group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all ${
-                          isActive
-                            ? 'bg-[#18794E] text-white shadow-sm shadow-[#18794E]/25 font-bold'
-                            : 'text-[#737373] hover:bg-[#FAF9F6] hover:text-[#202820]'
-                        }`}
+                        className={`group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all ${isActive
+                          ? 'bg-[#18794E] text-white shadow-sm shadow-[#18794E]/25 font-bold'
+                          : 'text-[#737373] hover:bg-[#FAF9F6] hover:text-[#202820]'
+                          }`}
                       >
                         <span className="flex items-center gap-3">
                           <span className={isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#202820]'}>
