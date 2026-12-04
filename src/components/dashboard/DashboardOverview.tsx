@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { downloadCsv } from '@/lib/utils';
 import { adminPanelTranslations } from '@/lib/adminPanelTranslations';
+import { PendingRequestsBanner } from '@/components/common/PendingRequestsBanner';
 
 interface DashboardOverviewProps {
   onOpenNewProduct: () => void;
@@ -86,6 +87,9 @@ export function DashboardOverview({ onOpenNewProduct, onOpenNewSeller }: Dashboa
 
       {/* 1. Top Executive KPIs */}
       <ExecutiveKpis />
+
+      {/* 1.5 Direct Pending Store & Supplier Requests Alert */}
+      <PendingRequestsBanner showUnreadNotifications variant="emerald" />
 
       {/* 2. Audit Notice if Missing Signals */}
       {missingSignals.length > 0 && (

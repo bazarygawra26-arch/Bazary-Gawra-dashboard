@@ -13,9 +13,12 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   RefreshCw,
+  Building2,
+  LogOut,
 } from 'lucide-react';
 import { adminPanelTranslations } from '@/lib/adminPanelTranslations';
 import { getLocalizedCity } from '@/lib/translator';
+import { supabase } from '@/lib/supabase';
 
 interface NavbarProps {
   onOpenNewProduct: () => void;
@@ -41,6 +44,9 @@ export function Navbar({
     isSupabaseLive,
     sellers,
     products,
+    supplierApplications,
+    notifications,
+    markNotificationRead,
     setCurrentView,
     refreshData,
   } = useAdmin();
@@ -59,10 +65,20 @@ export function Navbar({
     }
   };
 
-  const pendingSellers = sellers.filter(s => s.verification_status === 'pending');
+  const pendingSellerRequests = sellers.filter(
+    s => s.application_status === 'pending' || s.verification_status === 'pending'
+  );
+  const pendingSupplierRequests = supplierApplications.filter(
+    app => app.status === 'pending'
+  );
+  const unreadNotifications = notifications.filter(n => !n.is_read);
   const missingSignalProducts = products.filter(p => p.transparency_score < 70);
 
-  const totalAlerts = pendingSellers.length + (missingSignalProducts.length > 0 ? 1 : 0);
+  const totalAlerts =
+    pendingSellerRequests.length +
+    pendingSupplierRequests.length +
+    unreadNotifications.length +
+    (missingSignalProducts.length > 0 ? 1 : 0);
 
   return (
     <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-3 border-b border-[#EAE7DF] bg-[#FFFFFF]/95 px-4 sm:px-6 backdrop-blur-md">
@@ -236,25 +252,94 @@ export function Navbar({
                   {totalAlerts} {copy.alertNew}
                 </span>
               </div>
-              <div className="mt-2.5 space-y-2 max-h-64 overflow-y-auto">
-                {pendingSellers.map(seller => (
+              <div className="mt-2.5 space-y-2 max-h-80 overflow-y-auto">
+                {pendingSellerRequests.map(seller => (
                   <div
                     key={seller.id}
                     onClick={() => {
                       setShowNotifications(false);
-                      setCurrentView('sellers');
+                      setCurrentView('stores');
                     }}
-                    className="cursor-pointer rounded-lg border border-[#EAE7DF] p-2.5 hover:bg-[#FAF9F6] transition-colors"
+                    className="cursor-pointer rounded-lg border border-amber-200 bg-amber-50/40 p-2.5 hover:bg-amber-50 transition-colors"
                   >
-                    <div className="flex items-center gap-2">
-                      <Store className="h-4 w-4 text-[#F4B942]" />
-                      <span className="text-sm font-semibold text-[#171717]">
-                        {language === 'ku' ? seller.name_ku : language === 'ar' ? seller.name_ar : seller.name_en}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Store className="h-4 w-4 shrink-0 text-[#F4B942]" />
+                        <span className="truncate text-sm font-semibold text-[#171717]">
+                          {language === 'ku' ? seller.name_ku : language === 'ar' ? seller.name_ar : seller.name_en}
+                        </span>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+                        {copy.newStoreRequestBadge}
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-[#737373]">
-                      {t.statusPending} - {getLocalizedCity(seller.city, language)} ({seller.bazaar_name})
+                      {t.statusPending} — {getLocalizedCity(seller.city, language)}
+                      {seller.bazaar_name ? ` (${seller.bazaar_name})` : ''}
                     </p>
+                  </div>
+                ))}
+
+                {pendingSupplierRequests.map(supplier => (
+                  <div
+                    key={supplier.id}
+                    onClick={() => {
+                      setShowNotifications(false);
+                      setCurrentView('suppliers');
+                    }}
+                    className="cursor-pointer rounded-lg border border-emerald-200 bg-emerald-50/40 p-2.5 hover:bg-emerald-50 transition-colors"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Building2 className="h-4 w-4 shrink-0 text-[#18794E]" />
+                        <span className="truncate text-sm font-semibold text-[#171717]">
+                          {supplier.business_name || copy.newSupplierRequestBadge}
+                        </span>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+                        {copy.newSupplierRequestBadge}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-[#737373]">
+                      {t.statusPending}
+                      {supplier.city ? ` — ${supplier.city}` : ''}
+                      {supplier.phone ? ` (${supplier.phone})` : ''}
+                    </p>
+                  </div>
+                ))}
+
+                {unreadNotifications.map(notif => (
+                  <div
+                    key={notif.id}
+                    onClick={() => {
+                      void markNotificationRead(notif.id);
+                      setShowNotifications(false);
+                      if (notif.category === 'seller_application') {
+                        setCurrentView('stores');
+                      } else if (notif.category === 'supplier_application') {
+                        setCurrentView('suppliers');
+                      } else {
+                        setCurrentView('notifications');
+                      }
+                    }}
+                    className="cursor-pointer rounded-lg border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 hover:bg-white transition-colors"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Bell className="h-4 w-4 shrink-0 text-[#657A52]" />
+                        <span className="truncate text-sm font-semibold text-[#171717]">
+                          {notif.title}
+                        </span>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-[#EAE7DF] px-2 py-0.5 text-[11px] font-bold text-[#202820]">
+                        {copy.platformNotificationBadge}
+                      </span>
+                    </div>
+                    {notif.body && (
+                      <p className="mt-1 line-clamp-2 text-xs text-[#737373]">
+                        {notif.body}
+                      </p>
+                    )}
                   </div>
                 ))}
 
@@ -294,6 +379,18 @@ export function Navbar({
             <p className="text-xs text-[#737373]">{copy.adminLocation}</p>
           </div>
         </div>
+
+        {/* Sign Out */}
+        <button
+          type="button"
+          onClick={() => void supabase?.auth.signOut()}
+          title={copy.signOut}
+          aria-label={copy.signOut}
+          className="flex items-center gap-1.5 rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-sm font-bold text-[#737373] hover:bg-white hover:text-[#171717] transition-colors"
+        >
+          <LogOut className="h-4 w-4" />
+          <span className="hidden md:inline">{copy.signOut}</span>
+        </button>
       </div>
     </header>
   );

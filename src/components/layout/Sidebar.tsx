@@ -40,10 +40,14 @@ export function Sidebar({
   isMobileOpen,
   onCloseMobile,
 }: SidebarProps) {
-  const { currentView, setCurrentView, language, t, sellers, products } = useAdmin();
+  const { currentView, setCurrentView, language, t, sellers, products, supplierApplications, notifications } = useAdmin();
   const copy = adminPanelTranslations[language];
 
-  const pendingSellersCount = sellers.filter(s => s.verification_status === 'pending').length;
+  const pendingSellersCount = sellers.filter(
+    s => s.application_status === 'pending' || s.verification_status === 'pending'
+  ).length;
+  const pendingSuppliersCount = supplierApplications.filter(a => a.status === 'pending').length;
+  const unreadNotificationsCount = notifications.filter(n => !n.is_read).length;
   const missingSignalCount = products.filter(p => p.transparency_score < 70).length;
 
   const navGroups: {
@@ -72,8 +76,16 @@ export function Sidebar({
           id: 'stores',
           label: copy.navSellerApplications,
           icon: <ClipboardCheck className="h-5 w-5 shrink-0" />,
+          badge: pendingSellersCount || undefined,
+          badgeColor: 'bg-[#F4B83F] text-[#202820]',
         },
-        { id: 'suppliers', label: copy.navSuppliersFactories, icon: <Building2 className="h-5 w-5 shrink-0" /> },
+        {
+          id: 'suppliers',
+          label: copy.navSuppliersFactories,
+          icon: <Building2 className="h-5 w-5 shrink-0" />,
+          badge: pendingSuppliersCount || undefined,
+          badgeColor: 'bg-[#F4B83F] text-[#202820]',
+        },
       ],
     },
     {
@@ -114,7 +126,13 @@ export function Sidebar({
       id: 'oversight',
       label: copy.groupOversight,
       items: [
-        { id: 'notifications', label: copy.navNotifications, icon: <Bell className="h-5 w-5 shrink-0" /> },
+        {
+          id: 'notifications',
+          label: copy.navNotifications,
+          icon: <Bell className="h-5 w-5 shrink-0" />,
+          badge: (unreadNotificationsCount + pendingSellersCount + pendingSuppliersCount) || undefined,
+          badgeColor: 'bg-[#18794E] text-white',
+        },
         { id: 'support', label: copy.navSupport, icon: <Headphones className="h-5 w-5 shrink-0" /> },
         { id: 'audit', label: copy.navAudit, icon: <ScrollText className="h-5 w-5 shrink-0" /> },
         { id: 'ai-insights', label: t.navAiInsights, icon: <Sparkles className="h-5 w-5 shrink-0" /> },

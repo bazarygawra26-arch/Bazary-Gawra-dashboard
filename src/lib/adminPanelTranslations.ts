@@ -107,6 +107,8 @@ export interface AdminPanelTranslations {
   saveRole: string;
   reactivate: string;
   suspend: string;
+  allowLogin: string;
+  confirmAllowLogin: string;
   roleChangeRequiresSuperAdmin: string;
   searchApplications: string;
   allApplicationStatuses: string;
@@ -293,6 +295,13 @@ export interface AdminPanelTranslations {
   expandSidebar: string;
   openMenu: string;
   closeMenu: string;
+  pendingRequestsTitle: string;
+  pendingRequestsSummary: string;
+  reviewSellerRequests: string;
+  reviewSupplierRequests: string;
+  newStoreRequestBadge: string;
+  newSupplierRequestBadge: string;
+  platformNotificationBadge: string;
 }
 
 export const adminPanelTranslations: Record<SupportedLanguage, AdminPanelTranslations> = {
@@ -401,6 +410,8 @@ export const adminPanelTranslations: Record<SupportedLanguage, AdminPanelTransla
     saveRole: 'پاشەکەوتکردنی ڕۆڵ',
     reactivate: 'چالاککردنەوە',
     suspend: 'ڕاگرتن',
+    allowLogin: 'ڕێگەپێدانی چوونەژوورەوە',
+    confirmAllowLogin: 'ڕێگە بە {name} بدرێت بەبێ پشتڕاستکردنەوەی ئیمەیڵ بچێتە ژوورەوە؟',
     roleChangeRequiresSuperAdmin: 'گۆڕینی ڕۆڵ تەنها بۆ سوپەر ئەدمینە.',
     searchApplications: 'گەڕان بەپێی بازرگانی، داواکار یان ناسنامە',
     allApplicationStatuses: 'هەموو دۆخەکانی داواکاری',
@@ -587,6 +598,13 @@ export const adminPanelTranslations: Record<SupportedLanguage, AdminPanelTransla
     expandSidebar: 'فراوانکردنی لیستی لاوەکی',
     openMenu: 'کردنەوەی مینیو',
     closeMenu: 'داخستنی مینیو',
+    pendingRequestsTitle: 'داواکاری نوێی چاوەڕێی پەسەندکردن',
+    pendingRequestsSummary: '{sellers} داواکاری فرۆشگا و {suppliers} داواکاری دابینکەر چاوەڕوانی پێداچوونەوەن.',
+    reviewSellerRequests: 'پێداچوونەوەی فرۆشگاکان',
+    reviewSupplierRequests: 'پێداچوونەوەی دابینکەران',
+    newStoreRequestBadge: 'داواکاری فرۆشگا',
+    newSupplierRequestBadge: 'داواکاری دابینکەر',
+    platformNotificationBadge: 'ئاگادارکردنەوە',
   },
   ar: {
     groupDashboard: 'لوحة المعلومات',
@@ -693,6 +711,8 @@ export const adminPanelTranslations: Record<SupportedLanguage, AdminPanelTransla
     saveRole: 'حفظ الدور',
     reactivate: 'إعادة التفعيل',
     suspend: 'تعليق',
+    allowLogin: 'السماح بتسجيل الدخول',
+    confirmAllowLogin: 'هل تريد السماح لحساب {name} بتسجيل الدخول بدون تأكيد البريد الإلكتروني؟',
     roleChangeRequiresSuperAdmin: 'تغيير الأدوار متاح للمسؤول الأعلى فقط.',
     searchApplications: 'ابحث عن النشاط أو مقدم الطلب أو المعرّف',
     allApplicationStatuses: 'كل حالات الطلبات',
@@ -879,6 +899,13 @@ export const adminPanelTranslations: Record<SupportedLanguage, AdminPanelTransla
     expandSidebar: 'توسيع القائمة الجانبية',
     openMenu: 'فتح القائمة',
     closeMenu: 'إغلاق القائمة',
+    pendingRequestsTitle: 'طلبات جديدة بانتظار الموافقة',
+    pendingRequestsSummary: '{sellers} طلب متجر و {suppliers} طلب مورد بانتظار المراجعة.',
+    reviewSellerRequests: 'مراجعة طلبات المتاجر',
+    reviewSupplierRequests: 'مراجعة طلبات الموردين',
+    newStoreRequestBadge: 'طلب متجر',
+    newSupplierRequestBadge: 'طلب مورد',
+    platformNotificationBadge: 'إشعار',
   },
   en: {
     groupDashboard: 'Dashboard',
@@ -985,6 +1012,8 @@ export const adminPanelTranslations: Record<SupportedLanguage, AdminPanelTransla
     saveRole: 'Save role',
     reactivate: 'Reactivate',
     suspend: 'Suspend',
+    allowLogin: 'Allow login',
+    confirmAllowLogin: 'Allow {name} to sign in without email confirmation?',
     roleChangeRequiresSuperAdmin: 'Role changes require Super Admin permissions.',
     searchApplications: 'Search business, applicant, or ID',
     allApplicationStatuses: 'All application statuses',
@@ -1171,6 +1200,13 @@ export const adminPanelTranslations: Record<SupportedLanguage, AdminPanelTransla
     expandSidebar: 'Expand sidebar',
     openMenu: 'Open navigation menu',
     closeMenu: 'Close navigation menu',
+    pendingRequestsTitle: 'New requests awaiting approval',
+    pendingRequestsSummary: '{sellers} store request(s) and {suppliers} supplier request(s) awaiting review.',
+    reviewSellerRequests: 'Review store requests',
+    reviewSupplierRequests: 'Review supplier requests',
+    newStoreRequestBadge: 'Store request',
+    newSupplierRequestBadge: 'Supplier request',
+    platformNotificationBadge: 'Notification',
   },
 };
 

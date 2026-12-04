@@ -142,6 +142,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true });
   }
 
+  // 5b. Allow Login (Confirms Auth User & Activates Profile)
+  if (body.action === 'allow_user_login') {
+    if (!body.userId) {
+      return NextResponse.json({ error: 'User is required' }, { status: 400 });
+    }
+    const { error } = await admin.client.rpc('admin_allow_user_login', {
+      p_user_id: body.userId,
+      p_reason: body.reason || null,
+    });
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ success: true });
+  }
+
   // 6. Order Status Transition with Audit
   if (body.action === 'order_status') {
     if (!body.orderId || !body.status) {

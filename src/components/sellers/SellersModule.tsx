@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { downloadCsv, formatIqd } from '@/lib/utils';
 import { ImageUploadDropzone } from '@/components/common/ImageUploadDropzone';
+import { PendingRequestsBanner } from '@/components/common/PendingRequestsBanner';
 import { getLocalizedField, autoTranslateSeller, getLocalizedCity, getLocalizedWarranty } from '@/lib/translator';
 import { adminPanelTranslations } from '@/lib/adminPanelTranslations';
 
@@ -35,7 +36,16 @@ interface SellersModuleProps {
 }
 
 export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: SellersModuleProps) {
-  const { t, language, sellers, products, dataError, refreshData, updateSellerVerification, updateSeller } = useAdmin();
+  const {
+    t,
+    language,
+    sellers,
+    products,
+    dataError,
+    refreshData,
+    updateSellerVerification,
+    updateSeller,
+  } = useAdmin();
   const copy = adminPanelTranslations[language];
   const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -172,6 +182,8 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
           {dataError}
         </div>
       )}
+
+      <PendingRequestsBanner variant="amber" />
 
       {/* Filter & Search Bar */}
       <div className="flex flex-col gap-3 rounded-2xl border border-[#EAE7DF] bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">

@@ -51,6 +51,29 @@ export type AdminView =
 
 export type AnalyticsTimeRange = 'today' | '7d' | '30d' | '90d' | 'all';
 
+export interface SupplierApplicationSummary {
+  id: string;
+  applicant_id?: string | null;
+  business_name: string;
+  contact_name?: string | null;
+  phone?: string | null;
+  city?: string | null;
+  status: string;
+  created_at: string;
+}
+
+export interface AdminNotification {
+  id: string;
+  recipient_id?: string | null;
+  category?: string | null;
+  title: string;
+  body?: string | null;
+  link?: string | null;
+  is_read: boolean;
+  read_at?: string | null;
+  created_at: string;
+}
+
 export interface MonetizationMetrics {
   b2cOrderGross: number;
   b2bPoGross: number;
@@ -94,6 +117,9 @@ interface AdminContextType {
   aiScans: AiProductScan[];
   categories: Category[];
   cities: CityInfo[];
+  supplierApplications: SupplierApplicationSummary[];
+  notifications: AdminNotification[];
+  markNotificationRead: (notificationId: string) => Promise<void>;
 
   searchQuery: string;
   setSearchQuery: (query: string) => void;
@@ -172,6 +198,8 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [aiScans, setAiScans] = useState<AiProductScan[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [cities, setCities] = useState<CityInfo[]>([]);
+  const [supplierApplications, setSupplierApplications] = useState<SupplierApplicationSummary[]>([]);
+  const [notifications, setNotifications] = useState<AdminNotification[]>([]);
 
   const [isSupabaseLive, setIsSupabaseLive] = useState(false);
   const [supabaseMessage, setSupabaseMessage] = useState('Checking database status...');
@@ -448,9 +476,70 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         setAiScans(cameraScans);
       }
 
+      // Fetch Supplier Applications & Admin Notifications
+      const [{ data: dbSuppliers, error: suppliersError }, { data: dbNotifications, error: notificationsError }] = await Promise.all([
+        supabase
+          .from('supplier_applications')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(200),
+        supabase
+          .from('notifications')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(100),
+      ]);
+
+      if (suppliersError) {
+        setDataError(prev => [prev, `Suppliers: ${suppliersError.message}`].filter(Boolean).join(' | '));
+      } else if (dbSuppliers) {
+        setSupplierApplications(
+          (dbSuppliers as Record<string, unknown>[]).map((row) => ({
+            id: String(row.id),
+            applicant_id: row.applicant_id ? String(row.applicant_id) : null,
+            business_name: String(row.business_name || row.company_name || ''),
+            contact_name: row.contact_name || row.owner_name ? String(row.contact_name || row.owner_name) : null,
+            phone: row.phone || row.whatsapp ? String(row.phone || row.whatsapp) : null,
+            city: row.city ? String(row.city) : null,
+            status: String(row.status || 'pending'),
+            created_at: String(row.created_at || new Date().toISOString()),
+          }))
+        );
+      }
+
+      if (notificationsError) {
+        setDataError(prev => [prev, `Notifications: ${notificationsError.message}`].filter(Boolean).join(' | '));
+      } else if (dbNotifications) {
+        setNotifications(
+          (dbNotifications as Record<string, unknown>[]).map((row) => ({
+            id: String(row.id),
+            recipient_id: row.recipient_id ? String(row.recipient_id) : null,
+            category: row.category ? String(row.category) : null,
+            title: String(row.title || ''),
+            body: row.body ? String(row.body) : null,
+            link: row.link ? String(row.link) : null,
+            is_read: Boolean(row.is_read),
+            read_at: row.read_at ? String(row.read_at) : null,
+            created_at: String(row.created_at || new Date().toISOString()),
+          }))
+        );
+      }
+
     } catch (err) {
       console.warn('Error loading live Supabase records:', err);
     }
+  };
+
+  const markNotificationRead = async (notificationId: string) => {
+    const readAt = new Date().toISOString();
+    setNotifications(prev =>
+      prev.map(n => (n.id === notificationId ? { ...n, is_read: true, read_at: readAt } : n))
+    );
+    if (!isSupabaseConfigured || !supabase) return;
+    await supabase
+      .from('notifications')
+      .update({ is_read: true, read_at: readAt })
+      .eq('id', notificationId);
   };
 
   const recheckSupabase = async () => {
@@ -536,9 +625,25 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'ai_search_events' }, () => {
         void loadDataFromSupabase();
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'supplier_applications' }, () => {
+        void loadDataFromSupabase();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, () => {
+        void loadDataFromSupabase();
+      })
       .subscribe();
 
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        void loadDataFromSupabase();
+      }
+    };
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
     return () => {
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
       void liveSupabase.removeChannel(channel);
     };
   }, [isSupabaseLive]);
@@ -636,8 +741,25 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     }
 
     setSellers(prev =>
-      prev.map(s => (s.id === sellerId ? { ...s, verification_status: status, notes: notes ?? s.notes, updated_at: new Date().toISOString() } : s))
+      prev.map(s =>
+        s.id === sellerId
+          ? {
+              ...s,
+              verification_status: status,
+              application_status:
+                status === 'verified'
+                  ? 'approved'
+                  : status === 'suspended'
+                    ? 'suspended'
+                    : s.application_status,
+              is_active: status === 'verified' ? true : status === 'suspended' || status === 'unverified' ? false : s.is_active,
+              notes: notes ?? s.notes,
+              updated_at: new Date().toISOString(),
+            }
+          : s
+      )
     );
+    await loadDataFromSupabase();
   };
 
   const addSeller = async (data: Omit<Seller, 'id' | 'created_at' | 'updated_at'>) => {
@@ -1030,6 +1152,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         aiScans,
         categories,
         cities,
+        supplierApplications,
+        notifications,
+        markNotificationRead,
         searchQuery,
         setSearchQuery,
         timeFilter,

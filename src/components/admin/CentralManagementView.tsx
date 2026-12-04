@@ -713,6 +713,27 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
       );
       setReasons(current => ({ ...current, [profile.id]: '' }));
       setError('');
+      await refreshData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : copy.actionFailed);
+    }
+  };
+
+  const allowUserLogin = async (profile: ProfileRow) => {
+    const confirmation = fillTemplate(copy.confirmAllowLogin, { name: profile.full_name || profile.id });
+    if (!window.confirm(confirmation)) return;
+    try {
+      await callAction({
+        action: 'allow_user_login',
+        userId: profile.id,
+        reason: reasons[profile.id] || 'Login approved by administrator',
+      });
+      setProfiles(current =>
+        current.map(item => (item.id === profile.id ? { ...item, account_status: 'active' } : item))
+      );
+      setReasons(current => ({ ...current, [profile.id]: '' }));
+      setError('');
+      await refreshData();
     } catch (err) {
       setError(err instanceof Error ? err.message : copy.actionFailed);
     }
@@ -736,6 +757,7 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
       setProfiles(current => (current.map(item => (item.id === profile.id ? { ...item, role } : item))));
       setReasons(current => ({ ...current, [profile.id]: '' }));
       setError('');
+      await refreshData();
     } catch (err) {
       setError(err instanceof Error ? err.message : copy.roleChangeFailed);
     }
@@ -774,6 +796,7 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
       );
       setReasons(current => ({ ...current, [row.id]: '' }));
       setError('');
+      await refreshData();
     } catch (err) {
       setError(err instanceof Error ? err.message : copy.applicationDecisionFailed);
     }
@@ -1181,6 +1204,12 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
                                   </button>
                                 </>
                               )}
+                              <button
+                                onClick={() => void allowUserLogin(profile)}
+                                className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
+                              >
+                                {copy.allowLogin}
+                              </button>
                               <button
                                 onClick={() => void suspendUser(profile)}
                                 className="rounded-lg border border-[#EAE7DF] px-3 py-2 text-xs font-bold hover:bg-[#FAF9F6]"

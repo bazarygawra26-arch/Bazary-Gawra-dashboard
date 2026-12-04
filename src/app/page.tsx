@@ -14,7 +14,6 @@ import { ProductEditorModal } from '@/components/products/ProductEditorModal';
 import { AddSellerModal } from '@/components/sellers/AddSellerModal';
 import { Product } from '@/types/database';
 import { supabase } from '@/lib/supabase';
-import { LogOut } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { CentralManagementView } from '@/components/admin/CentralManagementView';
 import { TranslationManagementView } from '@/components/admin/TranslationManagementView';
@@ -558,14 +557,6 @@ export default function AdminPage() {
 
   return (
     <AdminProvider>
-      <button
-        type="button"
-        onClick={() => void supabase?.auth.signOut()}
-        className="fixed bottom-4 end-4 z-[60] flex items-center gap-2 rounded-xl border border-[#EAE7DF] bg-white px-3.5 py-2 text-sm font-bold text-[#737373] shadow-md hover:text-[#171717]"
-      >
-        <LogOut className="h-4 w-4" />
-        {copy.signOut}
-      </button>
       <AdminDashboardContent />
     </AdminProvider>
   );
