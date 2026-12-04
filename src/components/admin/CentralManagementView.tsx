@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { useAdmin } from '@/lib/store';
 import { adminPanelTranslations, translateAdminRole, translateAdminStatus } from '@/lib/adminPanelTranslations';
-import { formatIqd } from '@/lib/utils';
+import { formatIqd, isMissingTableError } from '@/lib/utils';
 import { SubscriptionPlan, SubscriptionStatus, OrderStatus } from '@/types/database';
 
 type Section = 
@@ -492,9 +492,11 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
           supabase.from('supplier_applications').select('*').limit(500),
         ]);
 
-        const queryErrors = [profileResult.error, sellerResult.error, supplierResult.error].filter(
-          (queryError): queryError is NonNullable<typeof queryError> => Boolean(queryError)
-        );
+        const queryErrors = [
+          profileResult.error,
+          sellerResult.error,
+          isMissingTableError(supplierResult.error) ? null : supplierResult.error,
+        ].filter((queryError): queryError is NonNullable<typeof queryError> => Boolean(queryError));
         if (active && queryErrors.length) setError(queryErrors.map(q => q.message).join(' '));
 
         const businessMap = new Map<string, string[]>();

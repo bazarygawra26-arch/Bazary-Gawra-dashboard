@@ -3,6 +3,7 @@
 import React from 'react';
 import { useAdmin, AdminView } from '@/lib/store';
 import { adminPanelTranslations } from '@/lib/adminPanelTranslations';
+import { isPendingSellerRequest } from '@/lib/utils';
 import {
   LayoutDashboard,
   Store,
@@ -43,9 +44,7 @@ export function Sidebar({
   const { currentView, setCurrentView, language, t, sellers, products, supplierApplications, notifications } = useAdmin();
   const copy = adminPanelTranslations[language];
 
-  const pendingSellersCount = sellers.filter(
-    s => s.application_status === 'pending' || s.verification_status === 'pending'
-  ).length;
+  const pendingSellersCount = sellers.filter(isPendingSellerRequest).length;
   const pendingSuppliersCount = supplierApplications.filter(a => a.status === 'pending').length;
   const unreadNotificationsCount = notifications.filter(n => !n.is_read).length;
   const missingSignalCount = products.filter(p => p.transparency_score < 70).length;

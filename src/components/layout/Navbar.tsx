@@ -19,6 +19,7 @@ import {
 import { adminPanelTranslations } from '@/lib/adminPanelTranslations';
 import { getLocalizedCity } from '@/lib/translator';
 import { supabase } from '@/lib/supabase';
+import { isPendingSellerRequest } from '@/lib/utils';
 
 interface NavbarProps {
   onOpenNewProduct: () => void;
@@ -65,9 +66,7 @@ export function Navbar({
     }
   };
 
-  const pendingSellerRequests = sellers.filter(
-    s => s.application_status === 'pending' || s.verification_status === 'pending'
-  );
+  const pendingSellerRequests = sellers.filter(isPendingSellerRequest);
   const pendingSupplierRequests = supplierApplications.filter(
     app => app.status === 'pending'
   );

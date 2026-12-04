@@ -26,7 +26,7 @@ import {
 import { SupportedLanguage, translations, TranslationDictionary } from '@/lib/i18n';
 import { ADMIN_LANGUAGE_STORAGE_KEY } from '@/lib/adminPanelTranslations';
 import { supabase, isSupabaseConfigured, checkSupabaseHealth } from '@/lib/supabase';
-import { calculateTransparencyScore } from '@/lib/utils';
+import { calculateTransparencyScore, isMissingTableError } from '@/lib/utils';
 import { ensureMultilingualProduct, ensureMultilingualSeller } from '@/lib/translator';
 
 export type AdminView =
@@ -219,6 +219,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   // Fetch live data from Supabase
   const loadDataFromSupabase = async () => {
     if (!isSupabaseConfigured || !supabase) return;
+    const loadErrors: string[] = [];
 
     try {
       // 1. Fetch Locations & Categories
@@ -226,7 +227,6 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         supabase.from('locations').select('*'),
         supabase.from('categories').select('*'),
       ]);
-      setDataError('');
 
       const locationMap: Record<string, KurdishCity> = {};
       if (!locError && locData) {
@@ -275,7 +275,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         .select('*')
         .order('created_at', { ascending: false });
       if (sellersError) {
-        setDataError(prev => [prev, `Sellers: ${sellersError.message}`].filter(Boolean).join(' | '));
+        loadErrors.push(`Sellers: ${sellersError.message}`);
       } else if (dbSellers) {
         const mappedSellers: Seller[] = dbSellers.map((s: Record<string, any>) => {
           const fallbackName = s.name_ku || s.name_en || s.name_ar || s.name || s.store_name || s.business_name || s.owner_name || '';
@@ -491,7 +491,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       ]);
 
       if (suppliersError) {
-        setDataError(prev => [prev, `Suppliers: ${suppliersError.message}`].filter(Boolean).join(' | '));
+        if (isMissingTableError(suppliersError)) {
+          setSupplierApplications([]);
+        } else {
+          loadErrors.push(`Suppliers: ${suppliersError.message}`);
+        }
       } else if (dbSuppliers) {
         setSupplierApplications(
           (dbSuppliers as Record<string, unknown>[]).map((row) => ({
@@ -508,7 +512,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (notificationsError) {
-        setDataError(prev => [prev, `Notifications: ${notificationsError.message}`].filter(Boolean).join(' | '));
+        if (isMissingTableError(notificationsError)) {
+          setNotifications([]);
+        } else {
+          loadErrors.push(`Notifications: ${notificationsError.message}`);
+        }
       } else if (dbNotifications) {
         setNotifications(
           (dbNotifications as Record<string, unknown>[]).map((row) => ({
@@ -525,6 +533,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         );
       }
 
+      setDataError(loadErrors.join(' | '));
     } catch (err) {
       console.warn('Error loading live Supabase records:', err);
     }

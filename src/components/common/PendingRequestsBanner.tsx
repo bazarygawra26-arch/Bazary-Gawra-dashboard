@@ -4,6 +4,7 @@ import React from 'react';
 import { Bell } from 'lucide-react';
 import { useAdmin } from '@/lib/store';
 import { adminPanelTranslations } from '@/lib/adminPanelTranslations';
+import { isPendingSellerRequest } from '@/lib/utils';
 
 interface PendingRequestsBannerProps {
   showUnreadNotifications?: boolean;
@@ -20,9 +21,7 @@ export function PendingRequestsBanner({
   const { t, language, sellers, supplierApplications, notifications, setCurrentView } = useAdmin();
   const copy = adminPanelTranslations[language];
 
-  const pendingSellers = sellers.filter(
-    s => s.application_status === 'pending' || s.verification_status === 'pending'
-  );
+  const pendingSellers = sellers.filter(isPendingSellerRequest);
   const pendingSuppliers = supplierApplications.filter(a => a.status === 'pending');
   const unreadNotifs = showUnreadNotifications ? notifications.filter(n => !n.is_read) : [];
 

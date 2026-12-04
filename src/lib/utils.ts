@@ -93,3 +93,20 @@ export function downloadCsv(filename: string, rows: Record<string, unknown>[]): 
   link.click();
   document.body.removeChild(link);
 }
+
+export function isMissingTableError(error: { code?: string; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  if (error.code === 'PGRST205' || error.code === '42P01') return true;
+  const msg = (error.message || '').toLowerCase();
+  return msg.includes('could not find the table') || msg.includes('schema cache') || msg.includes('does not exist');
+}
+
+export function isPendingSellerRequest(seller: {
+  application_status?: string;
+  verification_status?: string;
+}): boolean {
+  if (seller.application_status) {
+    return seller.application_status === 'pending';
+  }
+  return seller.verification_status === 'pending' || seller.verification_status === 'unverified';
+}
