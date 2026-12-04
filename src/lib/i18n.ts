@@ -241,7 +241,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     verifiedSellersCount: 'فرۆشیاری پەسەندکراو',
     databaseStatus: 'دۆخی داتابەیس',
     dbConnected: 'پەیوەستە بە Supabase',
-    dbMock: 'دۆخی تاقیکاری ناوخۆیی',
+    dbMock: 'پەیوەندی نییە بە داتابەیس',
     languageSelect: 'زمان',
     
     kpiTotalProducts: 'کۆی گشتی کاڵا چالاکەکان',
@@ -448,7 +448,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     verifiedSellersCount: 'المتاجر المعتمدة',
     databaseStatus: 'حالة قاعدة البيانات',
     dbConnected: 'متصل بـ Supabase',
-    dbMock: 'وضع تجريبي محلي',
+    dbMock: 'غير متصل بقاعدة البيانات',
     languageSelect: 'اللغة',
     
     kpiTotalProducts: 'إجمالي المنتجات النشطة',
@@ -655,7 +655,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     verifiedSellersCount: 'Verified Merchants',
     databaseStatus: 'Database Status',
     dbConnected: 'Connected to Supabase',
-    dbMock: 'Local Mock Environment',
+    dbMock: 'Database Offline',
     languageSelect: 'Language',
     
     kpiTotalProducts: 'Total Active Products',

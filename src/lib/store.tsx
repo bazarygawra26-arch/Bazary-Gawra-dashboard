@@ -23,18 +23,6 @@ import {
   MarketplaceGlossaryTerm,
   AdminAuditLog
 } from '@/types/database';
-import { 
-  initialSellers, 
-  initialProducts, 
-  initialAiQueries, 
-  initialAiScans, 
-  initialCategories, 
-  initialCities,
-  initialSubscriptions,
-  initialPromotions,
-  initialPayments,
-  initialGlossaryTerms
-} from '@/lib/mockData';
 import { SupportedLanguage, translations, TranslationDictionary } from '@/lib/i18n';
 import { ADMIN_LANGUAGE_STORAGE_KEY } from '@/lib/adminPanelTranslations';
 import { supabase, isSupabaseConfigured, checkSupabaseHealth } from '@/lib/supabase';
@@ -133,28 +121,25 @@ interface AdminContextType {
   manageSubscription: (sellerId: string, plan: SubscriptionPlan, status: SubscriptionStatus, reason?: string) => Promise<void>;
   toggleProductPromotion: (productId: string, sellerId: string, durationDays: number, reason?: string) => Promise<void>;
   manageGlossaryTerm: (term: Partial<MarketplaceGlossaryTerm>) => Promise<void>;
-
-  resetDemoData: () => void;
 }
 
 const AdminContext = createContext<AdminContextType | null>(null);
 
-const STORAGE_KEYS = {
-  SELLERS: 'bg_admin_sellers_v1',
-  PRODUCTS: 'bg_admin_products_v1',
-  LANG: ADMIN_LANGUAGE_STORAGE_KEY,
-  AI_QUERIES: 'bg_admin_ai_queries_v1',
-  SUBSCRIPTIONS: 'bg_admin_subscriptions_v1',
-  PAYMENTS: 'bg_admin_payments_v1',
-  PROMOTIONS: 'bg_admin_promotions_v1',
-  GLOSSARY: 'bg_admin_glossary_v1',
-};
+const LEGACY_DEMO_STORAGE_KEYS = [
+  'bg_admin_sellers_v1',
+  'bg_admin_products_v1',
+  'bg_admin_ai_queries_v1',
+  'bg_admin_subscriptions_v1',
+  'bg_admin_promotions_v1',
+  'bg_admin_payments_v1',
+  'bg_admin_glossary_v1',
+];
 
 export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<SupportedLanguage>(() => {
     if (typeof window !== 'undefined') {
       try {
-        const savedLang = localStorage.getItem(STORAGE_KEYS.LANG) as SupportedLanguage;
+        const savedLang = localStorage.getItem(ADMIN_LANGUAGE_STORAGE_KEY) as SupportedLanguage;
         if (savedLang === 'ku' || savedLang === 'ar' || savedLang === 'en') return savedLang;
       } catch {}
     }
@@ -171,84 +156,20 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [timeFilter, setTimeFilter] = useState<AnalyticsTimeRange>('30d');
   const [governorateFilter, setGovernorateFilter] = useState<string>('all');
 
-  const [sellers, setSellers] = useState<Seller[]>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEYS.SELLERS);
-        if (saved) return JSON.parse(saved);
-      } catch {}
-    }
-    return initialSellers;
-  });
-
-  const [products, setProducts] = useState<Product[]>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
-        if (saved) return JSON.parse(saved);
-      } catch {}
-    }
-    return initialProducts;
-  });
-
-  const [subscriptions, setSubscriptions] = useState<Subscription[]>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEYS.SUBSCRIPTIONS);
-        if (saved) return JSON.parse(saved);
-      } catch {}
-    }
-    return initialSubscriptions;
-  });
-
-  const [promotions, setPromotions] = useState<Promotion[]>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEYS.PROMOTIONS);
-        if (saved) return JSON.parse(saved);
-      } catch {}
-    }
-    return initialPromotions;
-  });
-
-  const [payments, setPayments] = useState<Payment[]>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEYS.PAYMENTS);
-        if (saved) return JSON.parse(saved);
-      } catch {}
-    }
-    return initialPayments;
-  });
-
+  const [sellers, setSellers] = useState<Seller[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
+  const [promotions, setPromotions] = useState<Promotion[]>([]);
+  const [payments, setPayments] = useState<Payment[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [rfqs, setRfqs] = useState<Rfq[]>([]);
   const [quotations, setQuotations] = useState<Quotation[]>([]);
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>([]);
-
-  const [glossaryTerms, setGlossaryTerms] = useState<MarketplaceGlossaryTerm[]>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEYS.GLOSSARY);
-        if (saved) return JSON.parse(saved);
-      } catch {}
-    }
-    return initialGlossaryTerms;
-  });
-
-  const [aiQueries, setAiQueries] = useState<AiSearchQuery[]>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEYS.AI_QUERIES);
-        if (saved) return JSON.parse(saved);
-      } catch {}
-    }
-    return initialAiQueries;
-  });
-
-  const [aiScans] = useState<AiProductScan[]>(initialAiScans);
-  const [categories, setCategories] = useState<Category[]>(initialCategories);
-  const [cities, setCities] = useState<CityInfo[]>(initialCities);
+  const [glossaryTerms, setGlossaryTerms] = useState<MarketplaceGlossaryTerm[]>([]);
+  const [aiQueries, setAiQueries] = useState<AiSearchQuery[]>([]);
+  const [aiScans, setAiScans] = useState<AiProductScan[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [cities, setCities] = useState<CityInfo[]>([]);
 
   const [isSupabaseLive, setIsSupabaseLive] = useState(false);
   const [supabaseMessage, setSupabaseMessage] = useState('Checking database status...');
@@ -270,13 +191,13 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
     try {
       // 1. Fetch Locations & Categories
-      const [{ data: locData }, { data: catData }] = await Promise.all([
+      const [{ data: locData, error: locError }, { data: catData, error: catError }] = await Promise.all([
         supabase.from('locations').select('*'),
         supabase.from('categories').select('*'),
       ]);
 
       const locationMap: Record<string, KurdishCity> = {};
-      if (locData && locData.length > 0) {
+      if (!locError && locData) {
         locData.forEach((l: { id: string; name_en: string }) => {
           locationMap[l.id] = (l.name_en as KurdishCity) || 'Sulaymaniyah';
         });
@@ -292,7 +213,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         setCities(liveCities);
       }
 
-      if (catData && catData.length > 0) {
+      if (!catError && catData) {
         const getIconForSlug = (slug: string) => {
           const s = (slug || '').toLowerCase();
           if (s.includes('food') || s.includes('honey')) return 'Apple';
@@ -321,37 +242,36 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       if (!sellersError && dbSellers) {
         const mappedSellers: Seller[] = dbSellers.map((s: Record<string, any>) => ({
           id: s.id,
-          name_ku: s.name_ku || s.name_en || 'دووکانی نەناسراو',
-          name_en: s.name_en || s.name_ku || 'Store',
-          name_ar: s.name_ar || s.name_en || 'متجر',
-          owner_name: s.owner_name || s.name_en || 'Merchant Partner',
+          name_ku: s.name_ku || s.name_en || '',
+          name_en: s.name_en || s.name_ku || '',
+          name_ar: s.name_ar || s.name_en || '',
+          owner_name: s.owner_name || s.name_en || '',
           owner_id: s.owner_id,
-          phone: s.phone || '+964 770 000 0000',
-          whatsapp: s.whatsapp || '9647700000000',
+          phone: s.phone || '',
+          whatsapp: s.whatsapp || '',
           city: (locationMap[s.location_id] || 'Sulaymaniyah') as KurdishCity,
-          bazaar_name: s.address || s.bazaar_name || 'Bazaar Marketplace',
-          address_details: s.address || 'Central Bazaar Location',
-          facade_image_url: s.logo_url || 'https://images.unsplash.com/photo-1555421689-491a97ff2040?w=600&auto=format&fit=crop&q=80',
-          logo_url: s.logo_url || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80',
+          bazaar_name: s.address || s.bazaar_name || '',
+          address_details: s.address || '',
+          facade_image_url: s.facade_image_url || s.logo_url || '',
+          logo_url: s.logo_url || '',
           verification_status: (s.verification_status as VerificationStatus) || 'unverified',
           application_status: s.application_status,
           transparency_score: s.verification_status === 'verified' ? 95 : 65,
-          notes: s.description_en || 'Verified store from live database.',
+          notes: s.description_en || s.notes || '',
           is_active: s.is_active !== false,
           created_at: s.created_at || new Date().toISOString(),
           updated_at: s.updated_at || new Date().toISOString(),
         }));
         setSellers(mappedSellers);
-        try { localStorage.setItem(STORAGE_KEYS.SELLERS, JSON.stringify(mappedSellers)); } catch {}
       }
 
       // 3. Fetch Products & Translations
-      const [{ data: dbProducts }, { data: dbTrans }] = await Promise.all([
+      const [{ data: dbProducts, error: productsError }, { data: dbTrans }] = await Promise.all([
         supabase.from('products').select('*'),
         supabase.from('product_translations').select('*'),
       ]);
 
-      if (dbProducts && dbProducts.length > 0) {
+      if (!productsError && dbProducts) {
         const transMap: Record<string, Record<string, { name: string; description?: string }>> = {};
         if (dbTrans) {
           dbTrans.forEach((t: { product_id: string; lang: string; name: string; description?: string }) => {
@@ -366,14 +286,14 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           const en = trans['en'] || {};
           const ar = trans['ar'] || {};
 
-          const priceIqd = Number(p.price) || 25000;
+          const priceIqd = Number(p.price) || 0;
           const priceUsd = Math.round(priceIqd / 1500);
 
           const warrantyType = p.warranty_applicable
             ? (p.warranty_months >= 12 ? 'official_agent' : 'shop_local')
             : 'none';
 
-          const returnDays = p.return_days || 3;
+          const returnDays = Number(p.return_days ?? 0);
           const returnPolicyType = returnDays > 0 ? 'money_back' : 'non_returnable';
 
           const score = calculateTransparencyScore({
@@ -385,12 +305,15 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             return_policy_type: returnPolicyType,
           });
 
+          const specsImages = Array.isArray(p.specs?.images) ? p.specs.images.filter(Boolean) : [];
+          const primaryImg = p.image_url || specsImages[0] || '';
+
           return {
             id: p.id,
             seller_id: p.seller_id,
-            name_ku: ku.name || p.slug || 'کاڵا',
-            name_en: en.name || p.slug || 'Product',
-            name_ar: ar.name || p.slug || 'منتج',
+            name_ku: ku.name || p.slug || '',
+            name_en: en.name || p.slug || '',
+            name_ar: ar.name || p.slug || '',
             description_ku: ku.description || '',
             description_en: en.description || '',
             description_ar: ar.description || '',
@@ -403,20 +326,18 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
               p.inventory_quantity ??
               0
             ),
-            status: p.status === 'active' ? 'active' : 'draft',
-            images: (Array.isArray(p.specs?.images) && p.specs.images.length > 0)
-              ? p.specs.images
-              : [p.image_url || 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=600&auto=format&fit=crop&q=80'],
-            primary_image: p.image_url || (Array.isArray(p.specs?.images) && p.specs.images[0]) || 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=600&auto=format&fit=crop&q=80',
+            status: p.status === 'active' ? 'active' : p.status === 'out_of_stock' ? 'out_of_stock' : p.status === 'archived' ? 'archived' : 'draft',
+            images: specsImages.length > 0 ? specsImages : (primaryImg ? [primaryImg] : []),
+            primary_image: primaryImg,
             warranty_type: warrantyType,
-            warranty_period: p.warranty_details || (p.warranty_months ? `${p.warranty_months} Months` : 'No Warranty'),
+            warranty_period: p.warranty_details || (p.warranty_months ? `${p.warranty_months} Months` : ''),
             warranty_notes: p.warranty_details || '',
             delivery_type: p.delivery_available ? 'same_day' : 'pickup_only',
             delivery_cost_iqd: 3000,
             delivery_time_hours: 24,
             return_window_days: returnDays,
             return_policy_type: returnPolicyType,
-            return_conditions: p.return_policy || 'Inspect upon receipt',
+            return_conditions: p.return_policy || '',
             transparency_score: score,
             is_sponsored: Boolean(p.specs?.is_sponsored || p.specs?.is_promoted || p.is_sponsored || p.is_promoted),
             is_promoted: Boolean(p.specs?.is_sponsored || p.specs?.is_promoted || p.is_sponsored || p.is_promoted),
@@ -425,38 +346,72 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           };
         });
         setProducts(mappedProducts);
-        try { localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(mappedProducts)); } catch {}
       }
 
-      // 4. Fetch Subscriptions, Promotions, Payments
-      const [{ data: dbSubs }, { data: dbPromos }, { data: dbPays }, { data: dbOrders }] = await Promise.all([
+      // 4. Fetch Subscriptions, Promotions, Payments, Orders, RFQs, Quotations, Purchase Orders
+      const [
+        { data: dbSubs, error: subsErr },
+        { data: dbPromos, error: promosErr },
+        { data: dbPays, error: paysErr },
+        { data: dbOrders, error: ordersErr },
+        { data: dbRfqs, error: rfqsErr },
+        { data: dbQuots, error: quotsErr },
+        { data: dbPos, error: posErr },
+      ] = await Promise.all([
         supabase.from('subscriptions').select('*').limit(500),
         supabase.from('promotions').select('*').limit(500),
         supabase.from('payments').select('*').order('created_at', { ascending: false }).limit(500),
         supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(500),
+        supabase.from('rfqs').select('*').order('created_at', { ascending: false }).limit(500),
+        supabase.from('quotations').select('*').order('created_at', { ascending: false }).limit(500),
+        supabase.from('purchase_orders').select('*').order('created_at', { ascending: false }).limit(500),
       ]);
 
-      if (dbSubs && dbSubs.length > 0) {
-        setSubscriptions(dbSubs as Subscription[]);
-        try { localStorage.setItem(STORAGE_KEYS.SUBSCRIPTIONS, JSON.stringify(dbSubs)); } catch {}
-      }
-      if (dbPromos && dbPromos.length > 0) {
-        setPromotions(dbPromos as Promotion[]);
-        try { localStorage.setItem(STORAGE_KEYS.PROMOTIONS, JSON.stringify(dbPromos)); } catch {}
-      }
-      if (dbPays && dbPays.length > 0) {
-        setPayments(dbPays as Payment[]);
-        try { localStorage.setItem(STORAGE_KEYS.PAYMENTS, JSON.stringify(dbPays)); } catch {}
-      }
-      if (dbOrders && dbOrders.length > 0) {
-        setOrders(dbOrders as Order[]);
+      if (!subsErr && dbSubs) setSubscriptions(dbSubs as Subscription[]);
+      if (!promosErr && dbPromos) setPromotions(dbPromos as Promotion[]);
+      if (!paysErr && dbPays) setPayments(dbPays as Payment[]);
+      if (!ordersErr && dbOrders) setOrders(dbOrders as Order[]);
+      if (!rfqsErr && dbRfqs) setRfqs(dbRfqs as Rfq[]);
+      if (!quotsErr && dbQuots) setQuotations(dbQuots as Quotation[]);
+      if (!posErr && dbPos) setPurchaseOrders(dbPos as PurchaseOrder[]);
+
+      // 5. Fetch Glossary & AI Search Events
+      const [{ data: dbGlossary, error: glossaryErr }, { data: dbAiEvents, error: aiErr }] = await Promise.all([
+        supabase.from('marketplace_glossary').select('*').limit(500),
+        supabase.from('ai_search_events').select('*').order('created_at', { ascending: false }).limit(200),
+      ]);
+
+      if (!glossaryErr && dbGlossary) {
+        setGlossaryTerms(dbGlossary as MarketplaceGlossaryTerm[]);
       }
 
-      // 5. Fetch Glossary
-      const { data: dbGlossary } = await supabase.from('marketplace_glossary').select('*').limit(500);
-      if (dbGlossary && dbGlossary.length > 0) {
-        setGlossaryTerms(dbGlossary as MarketplaceGlossaryTerm[]);
-        try { localStorage.setItem(STORAGE_KEYS.GLOSSARY, JSON.stringify(dbGlossary)); } catch {}
+      if (!aiErr && dbAiEvents) {
+        const textQueries: AiSearchQuery[] = dbAiEvents
+          .filter((e: Record<string, any>) => e.event_type !== 'camera_scan')
+          .map((e: Record<string, any>) => ({
+            id: e.id,
+            query_text: e.query_text || '',
+            user_city: (e.detected_location || 'Sulaymaniyah') as KurdishCity,
+            matched_products_count: Number(e.matching_products_count || 0),
+            intent_category: e.detected_category || '',
+            timestamp: e.created_at || new Date().toISOString(),
+            status: e.is_zero_result ? 'zero_results' : 'resolved',
+          }));
+
+        const cameraScans: AiProductScan[] = dbAiEvents
+          .filter((e: Record<string, any>) => e.event_type === 'camera_scan')
+          .map((e: Record<string, any>) => ({
+            id: e.id,
+            scan_image_url: '',
+            detected_labels: Array.isArray(e.detected_labels) ? e.detected_labels : [],
+            match_confidence: Number(e.match_confidence || 0),
+            matched_product_name: e.query_text || '',
+            matched_seller_name: e.detected_location || '',
+            created_at: e.created_at || new Date().toISOString(),
+          }));
+
+        setAiQueries(textQueries);
+        setAiScans(cameraScans);
       }
 
     } catch (err) {
@@ -473,15 +428,21 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  // Mount check and load
+  // Mount check, purge legacy demo caches, and load live data
   useEffect(() => {
+    try {
+      for (const key of LEGACY_DEMO_STORAGE_KEYS) {
+        localStorage.removeItem(key);
+      }
+    } catch {}
+
     let isMounted = true;
     checkSupabaseHealth().then(res => {
       if (isMounted) {
         setIsSupabaseLive(res.connected);
         setSupabaseMessage(res.message);
         if (res.connected) {
-          loadDataFromSupabase();
+          void loadDataFromSupabase();
         }
       }
     });
@@ -506,6 +467,15 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
         void loadDataFromSupabase();
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'rfqs' }, () => {
+        void loadDataFromSupabase();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'quotations' }, () => {
+        void loadDataFromSupabase();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'purchase_orders' }, () => {
+        void loadDataFromSupabase();
+      })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'subscriptions' }, () => {
         void loadDataFromSupabase();
       })
@@ -516,6 +486,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         void loadDataFromSupabase();
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'marketplace_glossary' }, () => {
+        void loadDataFromSupabase();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'ai_search_events' }, () => {
         void loadDataFromSupabase();
       })
       .subscribe();
@@ -974,29 +947,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const resetDemoData = () => {
-    setSellers(initialSellers);
-    setProducts(initialProducts);
-    setAiQueries(initialAiQueries);
-    setSubscriptions(initialSubscriptions);
-    setPromotions(initialPromotions);
-    setPayments(initialPayments);
-    setGlossaryTerms(initialGlossaryTerms);
-    try {
-      localStorage.removeItem(STORAGE_KEYS.SELLERS);
-      localStorage.removeItem(STORAGE_KEYS.PRODUCTS);
-      localStorage.removeItem(STORAGE_KEYS.AI_QUERIES);
-      localStorage.removeItem(STORAGE_KEYS.SUBSCRIPTIONS);
-      localStorage.removeItem(STORAGE_KEYS.PROMOTIONS);
-      localStorage.removeItem(STORAGE_KEYS.PAYMENTS);
-      localStorage.removeItem(STORAGE_KEYS.GLOSSARY);
-    } catch {}
-  };
-
   const setLanguage = (lang: SupportedLanguage) => {
     setLanguageState(lang);
     try {
-      localStorage.setItem(STORAGE_KEYS.LANG, lang);
+      localStorage.setItem(ADMIN_LANGUAGE_STORAGE_KEY, lang);
     } catch {}
   };
 
@@ -1051,7 +1005,6 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         manageSubscription,
         toggleProductPromotion,
         manageGlossaryTerm,
-        resetDemoData,
       }}
     >
       <div dir={dir} className="min-h-screen bg-[#FAF9F6] text-[#171717] antialiased">

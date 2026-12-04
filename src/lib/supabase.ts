@@ -23,7 +23,7 @@ export async function checkSupabaseHealth(): Promise<{
   if (!isSupabaseConfigured || !supabase) {
     return {
       connected: false,
-      message: 'Supabase credentials not configured in .env.local (Using local operational mock mode)',
+      message: 'Supabase credentials not configured in .env.local',
       url: supabaseUrl || 'Not configured',
     };
   }

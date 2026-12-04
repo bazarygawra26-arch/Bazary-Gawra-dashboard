@@ -289,6 +289,10 @@ export interface AdminPanelTranslations {
   iconTechnology: string;
   iconBeauty: string;
   iconBooks: string;
+  collapseSidebar: string;
+  expandSidebar: string;
+  openMenu: string;
+  closeMenu: string;
 }
 
 export const adminPanelTranslations: Record<SupportedLanguage, AdminPanelTranslations> = {
@@ -354,7 +358,7 @@ export const adminPanelTranslations: Record<SupportedLanguage, AdminPanelTransla
     schemaScriptTitle: 'سکیمای داتابەیسی PostgreSQL و سکریپتی مایگرەیشن',
     schemaScriptDescription: 'ڕاستەوخۆ لە SQL Editorی Supabase دایبنێ بۆ ئامادەکردنی خشتەکان و سیاسەتەکانی پاراستنی RLS',
     backupTitle: 'پاشەکەوت و چاودێری داتا',
-    backupDescription: 'هەموو تۆمارەکانی پلاتفۆرم هەناردە بکە یان داتای نموونەیی سەرەتایی بگەڕێنەوە',
+    backupDescription: 'هەموو تۆمارە زیندووەکانی پلاتفۆرم بە فۆرماتی JSON هەناردە بکە',
     exportBackup: 'هەناردەکردنی پاشەکەوتی تەواوی JSON',
     confirmResetDemo: 'کاتالۆگ بگەڕێندرێتەوە بۆ دۆخی نموونەیی سەرەتایی بازاڕی کوردی؟',
     signInFailed: 'چوونەژوورەوە سەرکەوتوو نەبوو.',
@@ -579,6 +583,10 @@ export const adminPanelTranslations: Record<SupportedLanguage, AdminPanelTransla
     iconTechnology: 'مۆبایل و تەکنەلۆژیا (Tech)',
     iconBeauty: 'جوانی و کەلەپوور (Beauty/Crafts)',
     iconBooks: 'کتێب و ڕۆشنبیری (Books)',
+    collapseSidebar: 'کۆکردنەوەی لیستی لاوەکی',
+    expandSidebar: 'فراوانکردنی لیستی لاوەکی',
+    openMenu: 'کردنەوەی مینیو',
+    closeMenu: 'داخستنی مینیو',
   },
   ar: {
     groupDashboard: 'لوحة المعلومات',
@@ -642,7 +650,7 @@ export const adminPanelTranslations: Record<SupportedLanguage, AdminPanelTransla
     schemaScriptTitle: 'مخطط PostgreSQL وسكربت الترحيل',
     schemaScriptDescription: 'انسخ والصق في محرر SQL في Supabase لإنشاء الجداول وسياسات أمان RLS',
     backupTitle: 'النسخ الاحتياطي وصيانة البيانات',
-    backupDescription: 'صدّر سجلات المنصة أو استعد بيانات العرض الأولية',
+    backupDescription: 'صدّر سجلات المنصة الحية بصيغة JSON',
     exportBackup: 'تصدير نسخة JSON كاملة',
     confirmResetDemo: 'هل تريد إعادة الكتالوج إلى بيانات سوق كردستان التجريبية الأولية؟',
     signInFailed: 'فشل تسجيل الدخول.',
@@ -867,6 +875,10 @@ export const adminPanelTranslations: Record<SupportedLanguage, AdminPanelTransla
     iconTechnology: 'هواتف وتقنية (Tech)',
     iconBeauty: 'جمال وحرف (Beauty/Crafts)',
     iconBooks: 'كتب وثقافة (Books)',
+    collapseSidebar: 'طي القائمة الجانبية',
+    expandSidebar: 'توسيع القائمة الجانبية',
+    openMenu: 'فتح القائمة',
+    closeMenu: 'إغلاق القائمة',
   },
   en: {
     groupDashboard: 'Dashboard',
@@ -930,7 +942,7 @@ export const adminPanelTranslations: Record<SupportedLanguage, AdminPanelTransla
     schemaScriptTitle: 'PostgreSQL Database Schema & Migration Script',
     schemaScriptDescription: 'Copy and paste into the Supabase SQL Editor to set up tables and RLS security policies',
     backupTitle: 'Data Backup & Maintenance',
-    backupDescription: 'Export platform records or restore initial demo data',
+    backupDescription: 'Export live platform records as JSON',
     exportBackup: 'Export Full JSON Backup',
     confirmResetDemo: 'Reset catalog to the initial Kurdish marketplace demo state?',
     signInFailed: 'Sign-in failed.',
@@ -1155,6 +1167,10 @@ export const adminPanelTranslations: Record<SupportedLanguage, AdminPanelTransla
     iconTechnology: 'Mobile and technology',
     iconBeauty: 'Beauty and crafts',
     iconBooks: 'Books and culture',
+    collapseSidebar: 'Collapse sidebar',
+    expandSidebar: 'Expand sidebar',
+    openMenu: 'Open navigation menu',
+    closeMenu: 'Close navigation menu',
   },
 };
 

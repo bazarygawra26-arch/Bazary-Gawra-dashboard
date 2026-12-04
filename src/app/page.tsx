@@ -256,6 +256,25 @@ function AdminLogin({
 
 function AdminDashboardContent() {
   const { currentView, language, dir } = useAdmin();
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        return localStorage.getItem('bg_admin_sidebar_collapsed_v1') === 'true';
+      } catch {}
+    }
+    return false;
+  });
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
+  const toggleSidebarCollapsed = () => {
+    setIsSidebarCollapsed(prev => {
+      const next = !prev;
+      try {
+        localStorage.setItem('bg_admin_sidebar_collapsed_v1', String(next));
+      } catch {}
+      return next;
+    });
+  };
 
   // Global Modal States
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
@@ -297,16 +316,24 @@ function AdminDashboardContent() {
   return (
     <div lang={language} dir={dir} className="flex min-h-screen bg-[#FAF9F6]">
       {/* Sidebar Navigation */}
-      <Sidebar />
+      <Sidebar
+        isCollapsed={isSidebarCollapsed}
+        onToggleCollapse={toggleSidebarCollapsed}
+        isMobileOpen={isMobileSidebarOpen}
+        onCloseMobile={() => setIsMobileSidebarOpen(false)}
+      />
 
       {/* Main Content Area */}
-      <div className="flex flex-1 flex-col overflow-x-hidden">
+      <div className="flex flex-1 flex-col min-w-0 overflow-x-hidden">
         <Navbar
           onOpenNewProduct={() => handleOpenNewProduct()}
           onOpenNewSeller={handleOpenNewSeller}
+          isSidebarCollapsed={isSidebarCollapsed}
+          onToggleSidebarCollapse={toggleSidebarCollapsed}
+          onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">
           {currentView === 'overview' && (
             <DashboardOverview
               onOpenNewProduct={() => handleOpenNewProduct()}
@@ -504,7 +531,7 @@ export default function AdminPage() {
 
   if (checking) {
     return (
-      <main lang={language} dir={language === 'en' ? 'ltr' : 'rtl'} className="flex min-h-screen items-center justify-center bg-[#FAF9F6] text-xs font-bold text-[#737373]">
+      <main lang={language} dir={language === 'en' ? 'ltr' : 'rtl'} className="flex min-h-screen items-center justify-center bg-[#FAF9F6] text-sm font-bold text-[#737373]">
         {copy.verifyingSession}
       </main>
     );
@@ -534,9 +561,9 @@ export default function AdminPage() {
       <button
         type="button"
         onClick={() => void supabase?.auth.signOut()}
-        className="fixed bottom-4 right-4 z-[60] flex items-center gap-1.5 rounded-xl border border-[#EAE7DF] bg-white px-3 py-2 text-xs font-bold text-[#737373] shadow-md"
+        className="fixed bottom-4 end-4 z-[60] flex items-center gap-2 rounded-xl border border-[#EAE7DF] bg-white px-3.5 py-2 text-sm font-bold text-[#737373] shadow-md hover:text-[#171717]"
       >
-        <LogOut className="h-3.5 w-3.5" />
+        <LogOut className="h-4 w-4" />
         {copy.signOut}
       </button>
       <AdminDashboardContent />
