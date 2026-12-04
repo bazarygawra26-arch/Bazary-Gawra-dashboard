@@ -68,51 +68,57 @@ export function RecentActivity() {
   return (
     <div className="rounded-2xl border border-[#EAE7DF] bg-white p-5 shadow-xs">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#171717]/5 text-[#171717]">
-            <Activity className="h-4 w-4" />
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#171717]/5 text-[#171717]">
+            <Activity className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-[#171717]">{t.recentActivityTitle}</h3>
-            <p className="text-[11px] text-[#737373]">{t.recentActivitySubtitle}</p>
+            <h3 className="text-base font-bold text-[#171717]">{t.recentActivityTitle}</h3>
+            <p className="text-xs text-[#737373]">{t.recentActivitySubtitle}</p>
           </div>
         </div>
       </div>
 
-      <div className="mt-4 divide-y divide-[#EAE7DF]">
-        {activities.map(act => (
-          <div
-            key={act.id}
-            onClick={() => setCurrentView(act.actionView)}
-            className="group flex cursor-pointer items-start justify-between py-3.5 transition-colors hover:bg-[#FAF9F6] px-2 rounded-lg"
-          >
-            <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#EAE7DF] bg-white shadow-xs">
-                {act.icon}
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${act.badgeColor}`}>
-                    {act.badge}
-                  </span>
-                  <span className="flex items-center gap-1 text-[10px] text-[#737373]">
-                    <Clock className="h-3 w-3" />
-                    {act.time}
-                  </span>
+      {activities.length === 0 ? (
+        <div className="mt-4 rounded-xl border border-dashed border-[#EAE7DF] bg-[#FAF9F6] p-8 text-center text-sm text-[#737373]">
+          {copy.noRecords}
+        </div>
+      ) : (
+        <div className="mt-4 divide-y divide-[#EAE7DF]">
+          {activities.map(act => (
+            <div
+              key={act.id}
+              onClick={() => setCurrentView(act.actionView)}
+              className="group flex cursor-pointer items-start justify-between py-3.5 transition-colors hover:bg-[#FAF9F6] px-2.5 rounded-lg"
+            >
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#EAE7DF] bg-white shadow-xs">
+                  {act.icon}
                 </div>
-                <h4 className="mt-1 text-xs font-bold text-[#171717] group-hover:text-[#657A52] transition-colors line-clamp-1">
-                  {act.title}
-                </h4>
-                <p className="text-[11px] text-[#737373]">{act.meta}</p>
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${act.badgeColor}`}>
+                      {act.badge}
+                    </span>
+                    <span className="flex items-center gap-1 text-xs text-[#737373]">
+                      <Clock className="h-3.5 w-3.5" />
+                      {act.time}
+                    </span>
+                  </div>
+                  <h4 className="mt-1 text-sm font-bold text-[#171717] group-hover:text-[#657A52] transition-colors line-clamp-1">
+                    {act.title}
+                  </h4>
+                  <p className="text-xs text-[#737373]">{act.meta}</p>
+                </div>
               </div>
-            </div>
 
-            <span className="text-[11px] font-semibold text-[#737373] group-hover:text-[#657A52] rtl:rotate-180">
-              →
-            </span>
-          </div>
-        ))}
-      </div>
+              <span className="text-sm font-semibold text-[#737373] group-hover:text-[#657A52] rtl:rotate-180">
+                →
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

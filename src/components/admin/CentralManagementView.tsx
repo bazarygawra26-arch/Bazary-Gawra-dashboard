@@ -214,14 +214,14 @@ function MarketplaceRecordsTable({
     if (key === 'items') return <ItemsList items={row.items} emptyLabel={copy.noItemDetails} />;
     if (key === 'total_amount' || key === 'unit_price') return displayAmount(row[key], row.currency);
     if (key === 'id' || key === 'rfq_id' || key === 'quotation_id') {
-      return <code className="break-all font-mono text-[10px]">{displayValue(row[key])}</code>;
+      return <code className="break-all font-mono text-xs">{displayValue(row[key])}</code>;
     }
     if (key === 'status' || key === 'payment_status') {
       const val = String(row[key] || '').toLowerCase();
       const isGood = ['delivered', 'completed', 'paid', 'accepted'].includes(val);
       const isBad = ['cancelled', 'failed', 'refunded', 'rejected'].includes(val);
       return (
-        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+        <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
           isGood ? 'bg-emerald-50 text-emerald-800' : isBad ? 'bg-rose-50 text-rose-800' : 'bg-amber-50 text-amber-800'
         }`}>
           {translateAdminStatus(String(row[key] || ''), copy)}
@@ -239,7 +239,7 @@ function MarketplaceRecordsTable({
               setSelectedOrderForAction(row);
               setActionStatus((row.status as OrderStatus) || 'processing');
             }}
-            className="rounded-lg border border-[#EAE7DF] bg-[#FAF9F6] px-2.5 py-1 text-[11px] font-bold text-[#202820] hover:bg-white"
+            className="rounded-lg border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-1.5 text-xs font-bold text-[#202820] hover:bg-white"
           >
             Update
           </button>
@@ -249,7 +249,7 @@ function MarketplaceRecordsTable({
                 setSelectedOrderForRefund(row);
                 setRefundAmount(Number(row.total_amount || 0));
               }}
-              className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100"
+              className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100"
             >
               Refund
             </button>
@@ -262,18 +262,18 @@ function MarketplaceRecordsTable({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-[#EAE7DF] bg-white shadow-xs">
-      <div className="flex flex-col gap-2 border-b border-[#EAE7DF] p-3 sm:flex-row">
+      <div className="flex flex-col gap-2 border-b border-[#EAE7DF] p-3.5 sm:flex-row">
         <input
           value={search}
           onChange={event => setSearch(event.target.value)}
           placeholder={copy.searchRecords}
-          className="min-w-0 flex-1 rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-xs focus:border-[#18794E] focus:outline-hidden"
+          className="min-w-0 flex-1 rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-sm focus:border-[#18794E] focus:outline-hidden"
         />
         <select
           value={statusFilter}
           onChange={event => setStatusFilter(event.target.value)}
           aria-label={copy.filterByStatus}
-          className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-xs text-[#202820]"
+          className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#202820]"
         >
           <option value="all">{copy.allStatuses}</option>
           {statuses.map(status => (
@@ -285,14 +285,14 @@ function MarketplaceRecordsTable({
       </div>
 
       {visibleRows.length === 0 ? (
-        <div className="p-8 text-center text-xs text-[#737373]">{copy.noMatchingRecords}</div>
+        <div className="p-10 text-center text-sm text-[#737373]">{copy.noMatchingRecords}</div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className="w-full text-sm">
             <thead className="bg-[#FAF9F6] text-[#737373]">
               <tr>
                 {columns.map(column => (
-                  <th key={column.key} className="px-4 py-3 text-start">{column.label}</th>
+                  <th key={column.key} className="px-4 py-3.5 text-start font-bold">{column.label}</th>
                 ))}
               </tr>
             </thead>
@@ -300,7 +300,7 @@ function MarketplaceRecordsTable({
               {visibleRows.map(row => (
                 <tr key={row.id} className="align-top hover:bg-[#FAF9F6]/50">
                   {columns.map(column => (
-                    <td key={column.key} className="max-w-xs px-4 py-3 text-[#202820]">
+                    <td key={column.key} className="max-w-xs px-4 py-3.5 text-[#202820]">
                       {cellContent(row, column.key)}
                     </td>
                   ))}
@@ -315,19 +315,19 @@ function MarketplaceRecordsTable({
       {selectedOrderForAction && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
           <div className="w-full max-w-md rounded-2xl border border-[#EAE7DF] bg-white p-6 shadow-xl">
-            <h3 className="text-base font-extrabold text-[#202820]">
+            <h3 className="text-lg font-extrabold text-[#202820]">
               Update Order Status (#{selectedOrderForAction.id.slice(0, 8)})
             </h3>
-            <p className="mt-1 text-xs text-[#737373]">
+            <p className="mt-1 text-sm text-[#737373]">
               Select authorized lifecycle status transition. A mandatory audit log will be created.
             </p>
-            <div className="mt-4 space-y-3">
+            <div className="mt-4 space-y-3 text-sm">
               <div>
-                <label className="block text-[11px] font-bold text-[#737373]">New Status</label>
+                <label className="block text-xs font-bold text-[#737373]">New Status</label>
                 <select
                   value={actionStatus}
                   onChange={e => setActionStatus(e.target.value as OrderStatus)}
-                  className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-xs"
+                  className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-sm"
                 >
                   <option value="submitted">Submitted</option>
                   <option value="accepted">Accepted</option>
@@ -338,20 +338,20 @@ function MarketplaceRecordsTable({
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#737373]">Reason / Admin Note</label>
+                <label className="block text-xs font-bold text-[#737373]">Reason / Admin Note</label>
                 <textarea
                   value={actionReason}
                   onChange={e => setActionReason(e.target.value)}
                   placeholder="e.g. Verified bazaar courier dispatched"
                   rows={2}
-                  className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-xs"
+                  className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t border-[#EAE7DF]">
                 <button
                   type="button"
                   onClick={() => setSelectedOrderForAction(null)}
-                  className="rounded-xl border border-[#EAE7DF] px-4 py-2 text-xs font-bold text-[#737373]"
+                  className="rounded-xl border border-[#EAE7DF] px-4 py-2 text-sm font-bold text-[#737373]"
                 >
                   Cancel
                 </button>
@@ -359,7 +359,7 @@ function MarketplaceRecordsTable({
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => void handleConfirmStatusChange()}
-                  className="rounded-xl bg-[#18794E] px-4 py-2 text-xs font-bold text-white hover:bg-[#135f3d]"
+                  className="rounded-xl bg-[#18794E] px-4 py-2 text-sm font-bold text-white hover:bg-[#135f3d]"
                 >
                   {isSubmitting ? 'Updating...' : 'Confirm Update'}
                 </button>
@@ -373,38 +373,38 @@ function MarketplaceRecordsTable({
       {selectedOrderForRefund && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
           <div className="w-full max-w-md rounded-2xl border border-rose-200 bg-white p-6 shadow-xl">
-            <h3 className="text-base font-extrabold text-rose-800">
+            <h3 className="text-lg font-extrabold text-rose-800">
               Issue Order Refund (#{selectedOrderForRefund.id.slice(0, 8)})
             </h3>
-            <p className="mt-1 text-xs text-[#737373]">
+            <p className="mt-1 text-sm text-[#737373]">
               Refunds are recorded as verified negative revenue entries and logged in the immutable audit registry.
             </p>
-            <div className="mt-4 space-y-3">
+            <div className="mt-4 space-y-3 text-sm">
               <div>
-                <label className="block text-[11px] font-bold text-[#737373]">Refund Amount (IQD)</label>
+                <label className="block text-xs font-bold text-[#737373]">Refund Amount (IQD)</label>
                 <input
                   type="number"
                   value={refundAmount}
                   onChange={e => setRefundAmount(Number(e.target.value))}
-                  className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-xs font-bold"
+                  className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-sm font-bold"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#737373]">Refund Reason *</label>
+                <label className="block text-xs font-bold text-[#737373]">Refund Reason *</label>
                 <textarea
                   value={refundReason}
                   onChange={e => setRefundReason(e.target.value)}
                   placeholder="e.g. Merchant out of stock / Customer return approved"
                   required
                   rows={2}
-                  className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-xs"
+                  className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t border-[#EAE7DF]">
                 <button
                   type="button"
                   onClick={() => setSelectedOrderForRefund(null)}
-                  className="rounded-xl border border-[#EAE7DF] px-4 py-2 text-xs font-bold text-[#737373]"
+                  className="rounded-xl border border-[#EAE7DF] px-4 py-2 text-sm font-bold text-[#737373]"
                 >
                   Cancel
                 </button>
@@ -412,7 +412,7 @@ function MarketplaceRecordsTable({
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => void handleConfirmRefund()}
-                  className="rounded-xl bg-rose-700 px-4 py-2 text-xs font-bold text-white hover:bg-rose-800"
+                  className="rounded-xl bg-rose-700 px-4 py-2 text-sm font-bold text-white hover:bg-rose-800"
                 >
                   {isSubmitting ? 'Processing...' : 'Process Refund'}
                 </button>
@@ -797,8 +797,8 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
           {icon[section]}
         </div>
         <div>
-          <h1 className="text-xl font-extrabold text-[#202820]">{title[section]}</h1>
-          <p className="text-xs text-[#737373]">
+          <h1 className="text-2xl font-extrabold text-[#202820]">{title[section]}</h1>
+          <p className="text-sm text-[#737373]">
             {section === 'suppliers'
               ? copy.suppliersSubtitle
               : section === 'subscriptions'
@@ -809,37 +809,37 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
       </div>
 
       {error && (
-        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-700">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="rounded-2xl border border-[#EAE7DF] bg-white p-6 text-xs text-[#737373]">{copy.loading}</div>
+        <div className="rounded-2xl border border-[#EAE7DF] bg-white p-6 text-sm text-[#737373]">{copy.loading}</div>
       ) : section === 'subscriptions' ? (
         /* PART 10: Subscriptions & Revenue Management View */
         <div className="space-y-6">
           <div className="overflow-hidden rounded-2xl border border-[#EAE7DF] bg-white shadow-xs">
             <div className="p-4 border-b border-[#EAE7DF] flex items-center justify-between">
-              <h2 className="text-xs font-bold text-[#202820]">
+              <h2 className="text-sm font-bold text-[#202820]">
                 {language === 'ku' ? 'تۆماری بەشداریکردنی فرۆشیاران' : 'Merchant Subscription Directory'}
               </h2>
-              <span className="text-xs text-[#737373]">
+              <span className="text-sm text-[#737373]">
                 {sellers.length} registered storefronts
               </span>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-xs">
+              <table className="w-full text-sm">
                 <thead className="bg-[#FAF9F6] text-[#737373]">
                   <tr>
-                    <th className="px-4 py-3 text-start">Storefront</th>
-                    <th className="px-4 py-3 text-start">Plan</th>
-                    <th className="px-4 py-3 text-start">Monthly Fee</th>
-                    <th className="px-4 py-3 text-start">Listing Limit</th>
-                    <th className="px-4 py-3 text-start">Status</th>
-                    <th className="px-4 py-3 text-start">Period End</th>
-                    <th className="px-4 py-3 text-end">Action</th>
+                    <th className="px-4 py-3.5 text-start font-bold">Storefront</th>
+                    <th className="px-4 py-3.5 text-start font-bold">Plan</th>
+                    <th className="px-4 py-3.5 text-start font-bold">Monthly Fee</th>
+                    <th className="px-4 py-3.5 text-start font-bold">Listing Limit</th>
+                    <th className="px-4 py-3.5 text-start font-bold">Status</th>
+                    <th className="px-4 py-3.5 text-start font-bold">Period End</th>
+                    <th className="px-4 py-3.5 text-end font-bold">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EAE7DF]">
@@ -852,39 +852,39 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
 
                     return (
                       <tr key={s.id} className="hover:bg-[#FAF9F6]/60">
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3.5">
                           <p className="font-bold text-[#202820]">{s.name_en || s.name_ku}</p>
-                          <p className="text-[10px] text-[#737373]">{s.city} · {s.bazaar_name}</p>
+                          <p className="text-xs text-[#737373]">{s.city} · {s.bazaar_name}</p>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        <td className="px-4 py-3.5">
+                          <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                             isPro ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-slate-100 text-slate-800'
                           }`}>
                             {isPro ? 'Pro Merchant' : 'Free Starter'}
                           </span>
                         </td>
-                        <td className="px-4 py-3 font-semibold text-[#202820]">
+                        <td className="px-4 py-3.5 font-semibold text-[#202820]">
                           {formatIqd(fee)}
                         </td>
-                        <td className="px-4 py-3">
-                          <span className="font-mono text-xs font-bold text-[#202820]">{limit}</span> listings
+                        <td className="px-4 py-3.5">
+                          <span className="font-mono text-sm font-bold text-[#202820]">{limit}</span> listings
                         </td>
-                        <td className="px-4 py-3">
-                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                        <td className="px-4 py-3.5">
+                          <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
                             {sub?.status || 'active'}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-[#737373]">
+                        <td className="px-4 py-3.5 text-[#737373]">
                           {sub?.current_period_end ? formatAdminDate(sub.current_period_end, language) : 'Continuous'}
                         </td>
-                        <td className="px-4 py-3 text-end">
+                        <td className="px-4 py-3.5 text-end">
                           <button
                             onClick={() => {
                               setEditingSubSellerId(s.id);
                               setSelectedPlan(isPro ? 'free_starter' : 'pro_merchant');
                               setSelectedSubStatus('active');
                             }}
-                            className="rounded-xl border border-[#18794E] px-3 py-1 text-xs font-bold text-[#18794E] hover:bg-[#18794E] hover:text-white transition-colors"
+                            className="rounded-xl border border-[#18794E] px-3.5 py-1.5 text-sm font-bold text-[#18794E] hover:bg-[#18794E] hover:text-white transition-colors"
                           >
                             Change Plan
                           </button>
@@ -901,50 +901,50 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
           <div className="overflow-hidden rounded-2xl border border-[#EAE7DF] bg-white shadow-xs">
             <div className="p-4 border-b border-[#EAE7DF] flex items-center justify-between">
               <div>
-                <h2 className="text-xs font-bold text-[#202820]">
+                <h2 className="text-sm font-bold text-[#202820]">
                   {language === 'ku' ? 'تۆماری دارایی و پارەدانەکان' : 'Financial Transactions & Realized Payments'}
                 </h2>
-                <p className="text-[11px] text-[#737373]">
+                <p className="text-xs text-[#737373]">
                   Immutable ledger of confirmed subscription payments, sponsored promotions, and refunds.
                 </p>
               </div>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-xs">
+              <table className="w-full text-sm">
                 <thead className="bg-[#FAF9F6] text-[#737373]">
                   <tr>
-                    <th className="px-4 py-3 text-start">Transaction ID</th>
-                    <th className="px-4 py-3 text-start">Type</th>
-                    <th className="px-4 py-3 text-start">Amount (IQD)</th>
-                    <th className="px-4 py-3 text-start">Method</th>
-                    <th className="px-4 py-3 text-start">Status</th>
-                    <th className="px-4 py-3 text-start">Date</th>
+                    <th className="px-4 py-3.5 text-start font-bold">Transaction ID</th>
+                    <th className="px-4 py-3.5 text-start font-bold">Type</th>
+                    <th className="px-4 py-3.5 text-start font-bold">Amount (IQD)</th>
+                    <th className="px-4 py-3.5 text-start font-bold">Method</th>
+                    <th className="px-4 py-3.5 text-start font-bold">Status</th>
+                    <th className="px-4 py-3.5 text-start font-bold">Date</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EAE7DF]">
                   {payments.map(p => (
                     <tr key={p.id} className="hover:bg-[#FAF9F6]/50">
-                      <td className="px-4 py-3 font-mono text-[11px] text-[#737373]">{p.id}</td>
-                      <td className="px-4 py-3">
-                        <span className="rounded-md bg-[#FAF9F6] border border-[#EAE7DF] px-2 py-0.5 text-[10px] font-bold text-[#202820]">
+                      <td className="px-4 py-3.5 font-mono text-xs text-[#737373]">{p.id}</td>
+                      <td className="px-4 py-3.5">
+                        <span className="rounded-md bg-[#FAF9F6] border border-[#EAE7DF] px-2.5 py-0.5 text-xs font-bold text-[#202820]">
                           {p.reference_type}
                         </span>
                       </td>
-                      <td className="px-4 py-3 font-extrabold text-[#202820]">
+                      <td className="px-4 py-3.5 font-extrabold text-[#202820]">
                         {formatIqd(p.amount)}
                       </td>
-                      <td className="px-4 py-3 uppercase text-[10px] font-semibold text-[#737373]">
+                      <td className="px-4 py-3.5 uppercase text-xs font-semibold text-[#737373]">
                         {p.payment_method}
                       </td>
-                      <td className="px-4 py-3">
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      <td className="px-4 py-3.5">
+                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                           p.status === 'completed' ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'
                         }`}>
                           {p.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-[#737373]">{formatAdminDate(p.created_at, language)}</td>
+                      <td className="px-4 py-3.5 text-[#737373]">{formatAdminDate(p.created_at, language)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -956,27 +956,27 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
           {editingSubSellerId && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
               <div className="w-full max-w-md rounded-2xl border border-[#EAE7DF] bg-white p-6 shadow-xl">
-                <h3 className="text-base font-extrabold text-[#202820]">
+                <h3 className="text-lg font-extrabold text-[#202820]">
                   Manage Merchant Plan
                 </h3>
-                <form onSubmit={handleSaveSubscription} className="mt-4 space-y-3">
+                <form onSubmit={handleSaveSubscription} className="mt-4 space-y-3 text-sm">
                   <div>
-                    <label className="block text-[11px] font-bold text-[#737373]">Select Tier</label>
+                    <label className="block text-xs font-bold text-[#737373]">Select Tier</label>
                     <select
                       value={selectedPlan}
                       onChange={e => setSelectedPlan(e.target.value as SubscriptionPlan)}
-                      className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-xs"
+                      className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-sm"
                     >
                       <option value="free_starter">Free Starter (0 IQD · Up to 5 listings)</option>
                       <option value="pro_merchant">Pro Merchant (10,000 IQD/mo · Up to 50 listings)</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-[#737373]">Status</label>
+                    <label className="block text-xs font-bold text-[#737373]">Status</label>
                     <select
                       value={selectedSubStatus}
                       onChange={e => setSelectedSubStatus(e.target.value as SubscriptionStatus)}
-                      className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-xs"
+                      className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-sm"
                     >
                       <option value="active">Active</option>
                       <option value="expired">Expired</option>
@@ -984,28 +984,28 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-[#737373]">Reason *</label>
+                    <label className="block text-xs font-bold text-[#737373]">Reason *</label>
                     <textarea
                       value={subReason}
                       onChange={e => setSubReason(e.target.value)}
                       placeholder="e.g. Upgraded to Pro Merchant plan upon cash payment"
                       required
                       rows={2}
-                      className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-xs"
+                      className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-sm"
                     />
                   </div>
                   <div className="flex justify-end gap-2 pt-2 border-t border-[#EAE7DF]">
                     <button
                       type="button"
                       onClick={() => setEditingSubSellerId(null)}
-                      className="rounded-xl border border-[#EAE7DF] px-4 py-2 text-xs font-bold text-[#737373]"
+                      className="rounded-xl border border-[#EAE7DF] px-4 py-2 text-sm font-bold text-[#737373]"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isUpdatingSub}
-                      className="rounded-xl bg-[#18794E] px-4 py-2 text-xs font-bold text-white hover:bg-[#135f3d]"
+                      className="rounded-xl bg-[#18794E] px-4 py-2 text-sm font-bold text-white hover:bg-[#135f3d]"
                     >
                       {isUpdatingSub ? 'Saving...' : 'Save Plan'}
                     </button>
@@ -1017,18 +1017,18 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
         </div>
       ) : section === 'users' ? (
         <div className="overflow-hidden rounded-2xl border border-[#EAE7DF] bg-white">
-          <div className="flex flex-col gap-2 border-b border-[#EAE7DF] p-3 sm:flex-row">
+          <div className="flex flex-col gap-2 border-b border-[#EAE7DF] p-3.5 sm:flex-row">
             <input
               value={search}
               onChange={event => setSearch(event.target.value)}
               placeholder={copy.searchUsers}
-              className="min-w-0 flex-1 rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-xs focus:border-[#18794E] focus:outline-hidden"
+              className="min-w-0 flex-1 rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-sm focus:border-[#18794E] focus:outline-hidden"
             />
             <select
               value={statusFilter}
               onChange={event => setStatusFilter(event.target.value)}
               aria-label={copy.filterByStatus}
-              className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-xs text-[#202820]"
+              className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#202820]"
             >
               <option value="all">{copy.allAccountStatuses}</option>
               <option value="active">{copy.statusActive}</option>
@@ -1038,7 +1038,7 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
               value={roleFilter}
               onChange={event => setRoleFilter(event.target.value)}
               aria-label={copy.filterByRole}
-              className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-xs text-[#202820]"
+              className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#202820]"
             >
               <option value="all">{copy.allRoles}</option>
               {['customer', 'seller', 'supplier', 'retailer', 'business_buyer', 'b2b_retailer', 'admin', 'super_admin', 'superadmin'].map(
@@ -1051,17 +1051,17 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
             </select>
           </div>
           {profiles.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[#737373]">{copy.noVisibleProfiles}</div>
+            <div className="p-10 text-center text-sm text-[#737373]">{copy.noVisibleProfiles}</div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-xs">
+              <table className="w-full text-sm">
                 <thead className="bg-[#FAF9F6] text-[#737373]">
                   <tr>
-                    <th className="px-4 py-3 text-start">{copy.colUser}</th>
-                    <th className="px-4 py-3 text-start">{copy.colRole}</th>
-                    <th className="px-4 py-3 text-start">{copy.colStatus}</th>
-                    <th className="px-4 py-3 text-start">{copy.colBusinesses}</th>
-                    <th className="px-4 py-3 text-start">{copy.colAction}</th>
+                    <th className="px-4 py-3.5 text-start font-bold">{copy.colUser}</th>
+                    <th className="px-4 py-3.5 text-start font-bold">{copy.colRole}</th>
+                    <th className="px-4 py-3.5 text-start font-bold">{copy.colStatus}</th>
+                    <th className="px-4 py-3.5 text-start font-bold">{copy.colBusinesses}</th>
+                    <th className="px-4 py-3.5 text-start font-bold">{copy.colAction}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EAE7DF]">
@@ -1081,14 +1081,14 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
                     })
                     .map(profile => (
                       <tr key={profile.id}>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3.5">
                           <p className="font-bold text-[#202820]">{profile.full_name || copy.unnamedProfile}</p>
-                          <p className="text-[10px] text-[#737373]">{profile.id}</p>
+                          <p className="text-xs text-[#737373]">{profile.id}</p>
                         </td>
-                        <td className="px-4 py-3">{translateAdminRole(profile.role || 'customer', copy)}</td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3.5">{translateAdminRole(profile.role || 'customer', copy)}</td>
+                        <td className="px-4 py-3.5">
                           <span
-                            className={`rounded-full px-2 py-1 text-[10px] font-bold ${
+                            className={`rounded-full px-2.5 py-1 text-xs font-bold ${
                               (profile.account_status || 'active') === 'active'
                                 ? 'bg-emerald-50 text-emerald-700'
                                 : 'bg-rose-50 text-rose-700'
@@ -1097,16 +1097,16 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
                             {translateAdminStatus(profile.account_status || 'active', copy)}
                           </span>
                         </td>
-                        <td className="max-w-xs px-4 py-3 text-[11px] text-[#737373]">{profile.businesses || '—'}</td>
-                        <td className="px-4 py-3">
+                        <td className="max-w-xs px-4 py-3.5 text-xs text-[#737373]">{profile.businesses || '—'}</td>
+                        <td className="px-4 py-3.5">
                           <div className="min-w-48 space-y-2">
                             <input
                               value={reasons[profile.id] || ''}
                               onChange={event => setReasons(current => ({ ...current, [profile.id]: event.target.value }))}
                               placeholder={copy.reasonRequired}
-                              className="w-full rounded-lg border border-[#EAE7DF] px-2 py-1.5"
+                              className="w-full rounded-lg border border-[#EAE7DF] px-2.5 py-2 text-sm"
                             />
-                            <div className="flex gap-1">
+                            <div className="flex gap-1.5">
                               {canManageRoles && (
                                 <>
                                   <select
@@ -1114,7 +1114,7 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
                                     onChange={event =>
                                       setRoleDrafts(current => ({ ...current, [profile.id]: event.target.value }))
                                     }
-                                    className="min-w-28 rounded-lg border border-[#EAE7DF] bg-white px-2 py-1.5"
+                                    className="min-w-28 rounded-lg border border-[#EAE7DF] bg-white px-2.5 py-2 text-sm"
                                   >
                                     {profile.role &&
                                       !['customer', 'seller', 'supplier', 'retailer', 'business_buyer', 'b2b_retailer', 'admin'].includes(
@@ -1130,7 +1130,7 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
                                   </select>
                                   <button
                                     onClick={() => void changeRole(profile)}
-                                    className="rounded-lg bg-[#18794E] px-2.5 py-1.5 font-bold text-white hover:bg-[#135f3d]"
+                                    className="rounded-lg bg-[#18794E] px-3 py-2 text-xs font-bold text-white hover:bg-[#135f3d]"
                                   >
                                     {copy.saveRole}
                                   </button>
@@ -1138,12 +1138,12 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
                               )}
                               <button
                                 onClick={() => void suspendUser(profile)}
-                                className="rounded-lg border border-[#EAE7DF] px-2.5 py-1.5 font-bold hover:bg-[#FAF9F6]"
+                                className="rounded-lg border border-[#EAE7DF] px-3 py-2 text-xs font-bold hover:bg-[#FAF9F6]"
                               >
                                 {profile.account_status === 'suspended' ? copy.reactivate : copy.suspend}
                               </button>
                             </div>
-                            {!canManageRoles && <p className="text-[10px] text-[#737373]">{copy.roleChangeRequiresSuperAdmin}</p>}
+                            {!canManageRoles && <p className="text-xs text-[#737373]">{copy.roleChangeRequiresSuperAdmin}</p>}
                           </div>
                         </td>
                       </tr>
@@ -1155,18 +1155,18 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
         </div>
       ) : section === 'stores' || section === 'suppliers' ? (
         <div className="overflow-hidden rounded-2xl border border-[#EAE7DF] bg-white">
-          <div className="flex flex-col gap-2 border-b border-[#EAE7DF] p-3 sm:flex-row">
+          <div className="flex flex-col gap-2 border-b border-[#EAE7DF] p-3.5 sm:flex-row">
             <input
               value={search}
               onChange={event => setSearch(event.target.value)}
               placeholder={copy.searchApplications}
-              className="min-w-0 flex-1 rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-xs focus:border-[#18794E] focus:outline-hidden"
+              className="min-w-0 flex-1 rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-sm focus:border-[#18794E] focus:outline-hidden"
             />
             <select
               value={statusFilter}
               onChange={event => setStatusFilter(event.target.value)}
               aria-label={copy.filterByStatus}
-              className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-xs text-[#202820]"
+              className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#202820]"
             >
               <option value="all">{copy.allApplicationStatuses}</option>
               {['pending', 'approved', 'rejected', 'changes_requested', 'suspended'].map(status => (
@@ -1177,19 +1177,19 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
             </select>
           </div>
           {rows.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[#737373]">
+            <div className="p-10 text-center text-sm text-[#737373]">
               {section === 'suppliers' ? copy.noSupplierApplications : copy.noSellerApplications}
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-xs">
+              <table className="w-full text-sm">
                 <thead className="bg-[#FAF9F6] text-[#737373]">
                   <tr>
-                    <th className="px-4 py-3 text-start">{copy.colBusiness}</th>
-                    <th className="px-4 py-3 text-start">{copy.colApplicantContact}</th>
-                    <th className="px-4 py-3 text-start">{copy.colApplicationStatus}</th>
-                    <th className="px-4 py-3 text-start">{copy.colApplicationHistory}</th>
-                    <th className="px-4 py-3 text-start">{copy.colReviewAction}</th>
+                    <th className="px-4 py-3.5 text-start font-bold">{copy.colBusiness}</th>
+                    <th className="px-4 py-3.5 text-start font-bold">{copy.colApplicantContact}</th>
+                    <th className="px-4 py-3.5 text-start font-bold">{copy.colApplicationStatus}</th>
+                    <th className="px-4 py-3.5 text-start font-bold">{copy.colApplicationHistory}</th>
+                    <th className="px-4 py-3.5 text-start font-bold">{copy.colReviewAction}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EAE7DF]">
@@ -1208,31 +1208,31 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
                       const businessName = section === 'stores' ? row.name_en || row.name_ku : row.business_name;
                       return (
                         <tr key={row.id}>
-                          <td className="px-4 py-3">
+                          <td className="px-4 py-3.5">
                             <p className="font-bold text-[#202820]">{String(businessName || copy.unnamedBusiness)}</p>
-                            <p className="text-[10px] text-[#737373]">{String(row.address || row.description || '')}</p>
-                            <p className="font-mono text-[10px] text-[#737373]">{row.id}</p>
+                            <p className="text-xs text-[#737373]">{String(row.address || row.description || '')}</p>
+                            <p className="font-mono text-xs text-[#737373]">{row.id}</p>
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="px-4 py-3.5">
                             <p>{String(row.owner_id || row.applicant_id || '—')}</p>
-                            <p className="text-[10px] text-[#737373]">{String(row.phone || row.contact_name || '—')}</p>
+                            <p className="text-xs text-[#737373]">{String(row.phone || row.contact_name || '—')}</p>
                           </td>
-                          <td className="px-4 py-3">
-                            <span className="rounded-full bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-800">
+                          <td className="px-4 py-3.5">
+                            <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800">
                               {translateAdminStatus(status, copy)}
                             </span>
                             {String(row.application_reason || row.decision_reason || '') && (
-                              <p className="mt-1 max-w-xs text-[10px] text-[#737373]">
+                              <p className="mt-1 max-w-xs text-xs text-[#737373]">
                                 {String(row.application_reason || row.decision_reason)}
                               </p>
                             )}
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="px-4 py-3.5">
                             <p>
                               {copy.submitted} {formatAdminDate(row.created_at, language)}
                             </p>
                             {row.reviewed_at || row.application_reviewed_at ? (
-                              <p className="mt-1 text-[10px] text-[#737373]">
+                              <p className="mt-1 text-xs text-[#737373]">
                                 {copy.reviewed} {formatAdminDate(row.reviewed_at || row.application_reviewed_at, language)}{' '}
                                 {copy.reviewedBy} {String(row.reviewed_by || row.application_reviewed_by || copy.administrator)}
                               </p>
@@ -1278,8 +1278,8 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
         </div>
       ) : section === 'orders' || section === 'rfqs' || section === 'quotations' || section === 'purchase-orders' ? (
         rows.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#EAE7DF] bg-white p-8 text-center text-xs text-[#737373]">
-            No live records yet. Orders, RFQs, quotations, and purchase orders will appear here after users create them in the client application.
+          <div className="rounded-2xl border border-dashed border-[#EAE7DF] bg-white p-10 text-center text-sm text-[#737373]">
+            {copy.noLiveRecords}
           </div>
         ) : (
           <MarketplaceRecordsTable 
@@ -1291,34 +1291,34 @@ export function CentralManagementView({ section }: CentralManagementViewProps) {
           />
         )
       ) : rows.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#EAE7DF] bg-white p-8 text-center text-xs text-[#737373]">
+        <div className="rounded-2xl border border-dashed border-[#EAE7DF] bg-white p-10 text-center text-sm text-[#737373]">
           {copy.noRecords}
         </div>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-[#EAE7DF] bg-white">
           <div className="overflow-x-auto">
-            <table className="w-full text-xs">
+            <table className="w-full text-sm">
               <thead className="bg-[#FAF9F6] text-[#737373]">
                 <tr>
-                  <th className="px-4 py-3 text-start">{copy.colRecord}</th>
-                  <th className="px-4 py-3 text-start">{copy.colStatus}</th>
-                  <th className="px-4 py-3 text-start">Details / Reason</th>
-                  <th className="px-4 py-3 text-start">{copy.colCreated}</th>
+                  <th className="px-4 py-3.5 text-start font-bold">{copy.colRecord}</th>
+                  <th className="px-4 py-3.5 text-start font-bold">{copy.colStatus}</th>
+                  <th className="px-4 py-3.5 text-start font-bold">Details / Reason</th>
+                  <th className="px-4 py-3.5 text-start font-bold">{copy.colCreated}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EAE7DF]">
                 {rows.map(row => (
                   <tr key={row.id}>
-                    <td className="px-4 py-3 font-mono text-[11px]">{row.id}</td>
-                    <td className="px-4 py-3">
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-[#202820]">
+                    <td className="px-4 py-3.5 font-mono text-xs">{row.id}</td>
+                    <td className="px-4 py-3.5">
+                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-[#202820]">
                         {translateAdminStatus(String(row.status ?? row.action ?? row.category ?? ''), copy) || '—'}
                       </span>
                     </td>
-                    <td className="px-4 py-3 max-w-xs text-[11px] text-[#737373]">
+                    <td className="px-4 py-3.5 max-w-xs text-xs text-[#737373]">
                       {String(row.reason || row.title || row.body || row.notes || '—')}
                     </td>
-                    <td className="px-4 py-3 text-[#737373]">{formatAdminDate(row.created_at, language)}</td>
+                    <td className="px-4 py-3.5 text-[#737373]">{formatAdminDate(row.created_at, language)}</td>
                   </tr>
                 ))}
               </tbody>

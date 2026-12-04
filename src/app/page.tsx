@@ -58,7 +58,7 @@ function AdminLogin({
           type="button"
           aria-pressed={language === value}
           onClick={() => onLanguageChange(value)}
-          className={`rounded-md border px-2.5 py-1 text-xs font-bold ${
+          className={`rounded-lg border px-3 py-1.5 text-sm font-bold ${
             language === value
               ? 'border-[#657A52] bg-[#657A52] text-white'
               : 'border-[#EAE7DF] text-[#737373] hover:bg-[#FAF9F6]'
@@ -189,30 +189,30 @@ function AdminLogin({
   if (recoveryMode) {
     return (
       <main lang={language} dir={language === 'en' ? 'ltr' : 'rtl'} className="flex min-h-screen items-center justify-center bg-[#FAF9F6] p-6">
-        <form onSubmit={handleUpdatePassword} className="w-full max-w-sm rounded-2xl border border-[#EAE7DF] bg-white p-6 shadow-lg">
+        <form onSubmit={handleUpdatePassword} className="w-full max-w-md rounded-2xl border border-[#EAE7DF] bg-white p-7 shadow-lg">
           {languagePicker}
-          <h1 className="text-xl font-extrabold text-[#171717]">{copy.chooseNewPassword}</h1>
-          <p className="mt-1 text-xs text-[#737373]">{copy.passwordSetupSubtitle}</p>
-          <label className="mt-5 block text-xs font-bold text-[#171717]" htmlFor="new-password">{copy.newPasswordLabel}</label>
+          <h1 className="text-2xl font-extrabold text-[#171717]">{copy.chooseNewPassword}</h1>
+          <p className="mt-1.5 text-sm text-[#737373]">{copy.passwordSetupSubtitle}</p>
+          <label className="mt-5 block text-sm font-bold text-[#171717]" htmlFor="new-password">{copy.newPasswordLabel}</label>
           <input id="new-password" type="password" autoComplete="new-password" minLength={8} required value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-sm focus:border-[#657A52] focus:outline-none" />
-          <label className="mt-4 block text-xs font-bold text-[#171717]" htmlFor="confirm-password">{copy.confirmPasswordLabel}</label>
+            className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-base focus:border-[#657A52] focus:outline-none" />
+          <label className="mt-4 block text-sm font-bold text-[#171717]" htmlFor="confirm-password">{copy.confirmPasswordLabel}</label>
           <input id="confirm-password" type="password" autoComplete="new-password" minLength={8} required value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
-            className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-sm focus:border-[#657A52] focus:outline-none" />
+            className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-base focus:border-[#657A52] focus:outline-none" />
           {(error || recoveryError) && (
-            <p role="alert" className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+            <p role="alert" className="mt-3 rounded-lg bg-rose-50 px-3.5 py-2.5 text-sm font-semibold text-rose-700">
               {error || recoveryError}
             </p>
           )}
           <button type="submit" disabled={loading || Boolean(recoveryError)}
-            className="mt-5 w-full rounded-xl bg-[#657A52] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#536543] disabled:opacity-60">
+            className="mt-5 w-full rounded-xl bg-[#657A52] px-4 py-3 text-sm font-bold text-white hover:bg-[#536543] disabled:opacity-60">
             {loading ? copy.updatingPassword : copy.saveNewPassword}
           </button>
           {recoveryError && (
             <button type="button" onClick={() => window.location.reload()}
-              className="mt-3 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-4 py-2.5 text-xs font-bold text-[#657A52] hover:bg-white">
+              className="mt-3 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-4 py-3 text-sm font-bold text-[#657A52] hover:bg-white">
               {copy.returnToSignIn}
             </button>
           )}
@@ -223,29 +223,29 @@ function AdminLogin({
 
   return (
     <main lang={language} dir={language === 'en' ? 'ltr' : 'rtl'} className="flex min-h-screen items-center justify-center bg-[#FAF9F6] p-6">
-      <form onSubmit={handleLogin} className="w-full max-w-sm rounded-2xl border border-[#EAE7DF] bg-white p-6 shadow-lg">
+      <form onSubmit={handleLogin} className="w-full max-w-md rounded-2xl border border-[#EAE7DF] bg-white p-7 shadow-lg">
         {languagePicker}
-        <h1 className="text-xl font-extrabold text-[#171717]">{copy.loginTitle}</h1>
-        <p className="mt-1 text-xs text-[#737373]">{copy.loginSubtitle}</p>
-        <label className="mt-5 block text-xs font-bold text-[#171717]" htmlFor="admin-email">{copy.emailLabel}</label>
+        <h1 className="text-2xl font-extrabold text-[#171717]">{copy.loginTitle}</h1>
+        <p className="mt-1.5 text-sm text-[#737373]">{copy.loginSubtitle}</p>
+        <label className="mt-5 block text-sm font-bold text-[#171717]" htmlFor="admin-email">{copy.emailLabel}</label>
         <input id="admin-email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)}
-          className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-sm focus:border-[#657A52] focus:outline-none" />
-        <label className="mt-4 block text-xs font-bold text-[#171717]" htmlFor="admin-password">{copy.passwordLabel}</label>
+          className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-base focus:border-[#657A52] focus:outline-none" />
+        <label className="mt-4 block text-sm font-bold text-[#171717]" htmlFor="admin-password">{copy.passwordLabel}</label>
         <input id="admin-password" type="password" required value={password} onChange={(event) => setPassword(event.target.value)}
-          className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-sm focus:border-[#657A52] focus:outline-none" />
-        {error && <p role="alert" className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{error}</p>}
-        {notice && <p role="status" className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">{notice}</p>}
-        {recoveryNotice && <p role="status" className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">{recoveryNotice}</p>}
-        {recoveryError && <p role="alert" className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{recoveryError}</p>}
+          className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-base focus:border-[#657A52] focus:outline-none" />
+        {error && <p role="alert" className="mt-3 rounded-lg bg-rose-50 px-3.5 py-2.5 text-sm font-semibold text-rose-700">{error}</p>}
+        {notice && <p role="status" className="mt-3 rounded-lg bg-emerald-50 px-3.5 py-2.5 text-sm font-semibold text-emerald-700">{notice}</p>}
+        {recoveryNotice && <p role="status" className="mt-3 rounded-lg bg-emerald-50 px-3.5 py-2.5 text-sm font-semibold text-emerald-700">{recoveryNotice}</p>}
+        {recoveryError && <p role="alert" className="mt-3 rounded-lg bg-rose-50 px-3.5 py-2.5 text-sm font-semibold text-rose-700">{recoveryError}</p>}
         <button type="submit" disabled={loading}
-          className="mt-5 w-full rounded-xl bg-[#657A52] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#536543] disabled:opacity-60">
+          className="mt-5 w-full rounded-xl bg-[#657A52] px-4 py-3 text-sm font-bold text-white hover:bg-[#536543] disabled:opacity-60">
           {loading ? copy.signingIn : copy.signIn}
         </button>
         <button
           type="button"
           onClick={() => void handleResetPassword()}
           disabled={resetting}
-          className="mt-3 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-4 py-2.5 text-xs font-bold text-[#657A52] hover:bg-white disabled:opacity-60"
+          className="mt-3 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-4 py-3 text-sm font-bold text-[#657A52] hover:bg-white disabled:opacity-60"
         >
           {resetting ? copy.sendingResetEmail : copy.resetPassword}
         </button>

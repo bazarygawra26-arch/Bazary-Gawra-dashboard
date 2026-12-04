@@ -48,10 +48,10 @@ function ProductEditorForm({
   const [descEn, setDescEn] = useState(product?.description_en || '');
   const [descAr, setDescAr] = useState(product?.description_ar || '');
 
-  const [priceIqd, setPriceIqd] = useState<number>(product?.price_iqd ?? 75000);
+  const [priceIqd, setPriceIqd] = useState<number>(product?.price_iqd ?? 0);
   const [sellerId, setSellerId] = useState<string>(product?.seller_id || defaultSellerId || (sellers[0]?.id || ''));
   const [categoryId, setCategoryId] = useState<string>(product?.category_id || (categories[0]?.id || ''));
-  const [stockQuantity, setStockQuantity] = useState<number>(product?.stock_quantity ?? 15);
+  const [stockQuantity, setStockQuantity] = useState<number>(product?.stock_quantity ?? 0);
   const [status, setStatus] = useState<ProductStatus>(product?.status || 'active');
   const [images, setImages] = useState<string[]>(
     product?.images && product.images.length > 0
@@ -68,16 +68,16 @@ function ProductEditorForm({
   );
 
   const [warrantyType, setWarrantyType] = useState<WarrantyType>(product?.warranty_type || 'shop_local');
-  const [warrantyPeriod, setWarrantyPeriod] = useState<string>(product?.warranty_period || '١ ساڵ گرەنتی ناوخۆیی دووکان');
-  const [warrantyNotes, setWarrantyNotes] = useState<string>(product?.warranty_notes || 'گرەنتی گۆڕینەوە لە شوێنی خۆی');
+  const [warrantyPeriod, setWarrantyPeriod] = useState<string>(product?.warranty_period || '');
+  const [warrantyNotes, setWarrantyNotes] = useState<string>(product?.warranty_notes || '');
 
   const [deliveryType, setDeliveryType] = useState<DeliveryType>(product?.delivery_type || 'same_day');
-  const [deliveryCostIqd, setDeliveryCostIqd] = useState<number>(product?.delivery_cost_iqd ?? 3000);
-  const [deliveryTimeHours, setDeliveryTimeHours] = useState<number>(product?.delivery_time_hours ?? 6);
+  const [deliveryCostIqd, setDeliveryCostIqd] = useState<number>(product?.delivery_cost_iqd ?? 0);
+  const [deliveryTimeHours, setDeliveryTimeHours] = useState<number>(product?.delivery_time_hours ?? 24);
 
   const [returnWindowDays, setReturnWindowDays] = useState<number>(product?.return_window_days ?? 3);
   const [returnPolicyType, setReturnPolicyType] = useState<ReturnPolicyType>(product?.return_policy_type || 'exchange_only');
-  const [returnConditions, setReturnConditions] = useState<string>(product?.return_conditions || 'پشکنینی کاڵا لە کاتی وەرگرتندا');
+  const [returnConditions, setReturnConditions] = useState<string>(product?.return_conditions || '');
 
   // Auto-translate on blur if English or Arabic are empty
   const handleNameKuBlur = async () => {
@@ -201,7 +201,7 @@ function ProductEditorForm({
 
     const priceUsd = Math.round(priceIqd / 1500);
     const finalImages = images.length > 0 ? images : (primaryImage ? [primaryImage] : []);
-    const finalPrimary = primaryImage || (finalImages[0] || 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=600&auto=format&fit=crop&q=80');
+    const finalPrimary = primaryImage || finalImages[0] || '';
 
     const dataPayload = {
       seller_id: sellerId || sellers[0]?.id || '',
@@ -216,7 +216,7 @@ function ProductEditorForm({
       category_id: categoryId || categories[0]?.id || '',
       stock_quantity: stockQuantity,
       status,
-      images: finalImages.length > 0 ? finalImages : [finalPrimary],
+      images: finalImages,
       primary_image: finalPrimary,
       warranty_type: warrantyType,
       warranty_period: warrantyPeriod,
@@ -256,10 +256,10 @@ function ProductEditorForm({
             <Package className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-base font-extrabold text-[#171717]">
+            <h3 className="text-lg font-extrabold text-[#171717]">
               {product ? t.editorTitleEdit : t.editorTitleNew}
             </h3>
-            <p className="text-xs text-[#737373]">{copy.productDetailsThreeLanguages}</p>
+            <p className="text-sm text-[#737373]">{copy.productDetailsThreeLanguages}</p>
           </div>
         </div>
 
@@ -269,18 +269,18 @@ function ProductEditorForm({
             type="button"
             onClick={handleAiAutoFill}
             disabled={isTranslating}
-            className="flex items-center gap-1.5 rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition-colors shadow-xs active:scale-95 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-100 transition-colors shadow-xs active:scale-95 disabled:opacity-50"
             title={copy.aiFill}
           >
             {isTranslating ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600" />
+              <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
             ) : (
-              <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+              <Sparkles className="h-4 w-4 text-indigo-600" />
             )}
             <span>{copy.aiFill}</span>
           </button>
 
-          <div className="hidden sm:flex items-center gap-1.5 rounded-full border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-1 text-xs">
+          <div className="hidden sm:flex items-center gap-1.5 rounded-full border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-1.5 text-sm">
             <span className="text-[#737373]">{copy.trustScore}:</span>
             <span className={`font-extrabold ${liveScore >= 80 ? 'text-emerald-700' : 'text-amber-700'}`}>
               {liveScore}%
@@ -296,7 +296,7 @@ function ProductEditorForm({
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-5 space-y-6 text-xs">
+      <form onSubmit={handleSubmit} className="mt-5 space-y-6 text-sm">
         {/* SECTION 1: Multilingual Details Tabs */}
         <div className="rounded-xl border border-[#EAE7DF] bg-white p-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE7DF] pb-2">
@@ -308,7 +308,7 @@ function ProductEditorForm({
                   type="button"
                   onClick={handleAutoTranslate}
                   disabled={isTranslating}
-                  className="flex items-center gap-1 rounded-lg border border-[#657A52]/30 bg-[#657A52]/10 px-2 py-0.5 text-[11px] font-bold text-[#657A52] hover:bg-[#657A52]/20 transition-colors disabled:opacity-50"
+                  className="flex items-center gap-1 rounded-lg border border-[#657A52]/30 bg-[#657A52]/10 px-2.5 py-1 text-xs font-bold text-[#657A52] hover:bg-[#657A52]/20 transition-colors disabled:opacity-50"
                   title={copy.autoTranslateHint}
                 >
                   {isTranslating ? (
@@ -358,7 +358,7 @@ function ProductEditorForm({
                 <div>
                   <div className="flex items-center justify-between">
                     <label className="font-bold text-[#171717]">{t.titleKurdishLabel} *</label>
-                    <span className="text-[10px] text-[#657A52] font-semibold">✨ {copy.autoTranslateHint}</span>
+                    <span className="text-xs text-[#657A52] font-semibold">✨ {copy.autoTranslateHint}</span>
                   </div>
                   <input
                     type="text"
@@ -367,7 +367,7 @@ function ProductEditorForm({
                     onChange={(e) => setNameKu(e.target.value)}
                     onBlur={handleNameKuBlur}
                     placeholder="نموونە: چاییکەری کارەبایی کاراجا ٣.٥ لیتر"
-                    className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs text-[#171717] focus:border-[#F4B942] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm text-[#171717] focus:border-[#F4B942] focus:bg-white focus:outline-none"
                     required
                   />
                 </div>
@@ -380,7 +380,7 @@ function ProductEditorForm({
                     onBlur={handleDescKuBlur}
                     rows={3}
                     placeholder="تایبەتمەندی و وەسفی کاڵا بە زمانی کوردی سۆرانی بنووسە..."
-                    className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs text-[#171717] focus:border-[#F4B942] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm text-[#171717] focus:border-[#F4B942] focus:bg-white focus:outline-none"
                   />
                 </div>
               </>
@@ -396,7 +396,7 @@ function ProductEditorForm({
                     value={nameEn}
                     onChange={(e) => setNameEn(e.target.value)}
                     placeholder="e.g. Karaca Electric Samovar 3.5L Stainless Steel"
-                    className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs text-[#171717] focus:border-[#F4B942] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm text-[#171717] focus:border-[#F4B942] focus:bg-white focus:outline-none"
                     required
                   />
                 </div>
@@ -408,7 +408,7 @@ function ProductEditorForm({
                     onChange={(e) => setDescEn(e.target.value)}
                     rows={3}
                     placeholder="Detailed specifications and features in English..."
-                    className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs text-[#171717] focus:border-[#F4B942] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm text-[#171717] focus:border-[#F4B942] focus:bg-white focus:outline-none"
                   />
                 </div>
               </>
@@ -424,7 +424,7 @@ function ProductEditorForm({
                     value={nameAr}
                     onChange={(e) => setNameAr(e.target.value)}
                     placeholder="مثال: سماور وصانعة الشاي الكهربائية ٣.٥ لتر"
-                    className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs text-[#171717] focus:border-[#F4B942] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm text-[#171717] focus:border-[#F4B942] focus:bg-white focus:outline-none"
                   />
                 </div>
                 <div>
@@ -435,7 +435,7 @@ function ProductEditorForm({
                     onChange={(e) => setDescAr(e.target.value)}
                     rows={3}
                     placeholder="الوصف والمواصفات بالعربية..."
-                    className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs text-[#171717] focus:border-[#F4B942] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm text-[#171717] focus:border-[#F4B942] focus:bg-white focus:outline-none"
                   />
                 </div>
               </>
@@ -447,13 +447,13 @@ function ProductEditorForm({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="font-bold text-[#171717]">{t.priceIqdLabel} *</label>
-            <div className="relative mt-1">
+            <div className="relative mt-1.5">
               <input
                 type="number"
                 value={priceIqd}
                 onChange={(e) => setPriceIqd(Number(e.target.value))}
                 step={500}
-                className="w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs font-extrabold text-[#171717] focus:border-[#F4B942] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm font-extrabold text-[#171717] focus:border-[#F4B942] focus:bg-white focus:outline-none"
                 required
               />
             </div>
@@ -466,7 +466,7 @@ function ProductEditorForm({
               value={stockQuantity}
               onChange={(e) => setStockQuantity(Number(e.target.value))}
               min={0}
-              className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs font-bold text-[#171717] focus:border-[#F4B942] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm font-bold text-[#171717] focus:border-[#F4B942] focus:bg-white focus:outline-none"
               required
             />
           </div>
@@ -476,7 +476,7 @@ function ProductEditorForm({
             <select
               value={sellerId}
               onChange={(e) => setSellerId(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs font-medium text-[#171717] focus:border-[#F4B942] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm font-medium text-[#171717] focus:border-[#F4B942] focus:outline-none"
               required
             >
               {sellers.map(s => (
@@ -492,7 +492,7 @@ function ProductEditorForm({
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs font-medium text-[#171717] focus:border-[#F4B942] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm font-medium text-[#171717] focus:border-[#F4B942] focus:outline-none"
               required
             >
               {categories.map(c => (
@@ -508,7 +508,7 @@ function ProductEditorForm({
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as ProductStatus)}
-              className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs font-medium text-[#171717] focus:border-[#F4B942] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm font-medium text-[#171717] focus:border-[#F4B942] focus:outline-none"
             >
               <option value="active">{t.statusActive}</option>
               <option value="draft">{t.statusDraft}</option>
@@ -533,15 +533,15 @@ function ProductEditorForm({
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-black text-[#171717]">{t.isSponsored}</span>
+                  <span className="text-sm font-black text-[#171717]">{t.isSponsored}</span>
                   {isSponsored && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F4B942]/20 border border-[#F4B942]/40 text-[#8C5E00] text-[10px] font-black">
-                      <Sparkles className="w-2.5 h-2.5 fill-[#8C5E00]" />
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F4B942]/20 border border-[#F4B942]/40 text-[#8C5E00] text-xs font-black">
+                      <Sparkles className="w-3 h-3 fill-[#8C5E00]" />
                       {t.sponsoredBadge}
                     </span>
                   )}
                 </div>
-                <p className="mt-0.5 text-[11px] text-[#737373] leading-relaxed">
+                <p className="mt-0.5 text-xs text-[#737373] leading-relaxed">
                   {t.sponsoredDesc}
                 </p>
               </div>
@@ -570,22 +570,22 @@ function ProductEditorForm({
         <div className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-4">
           <div className="flex items-center gap-2 mb-3">
             <ShieldCheck className="h-4 w-4 text-[#657A52]" />
-            <h4 className="font-bold text-xs text-[#171717]">{t.transparencySection}</h4>
+            <h4 className="font-bold text-sm text-[#171717]">{t.transparencySection}</h4>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {/* Warranty Signals */}
-            <div className="rounded-xl border border-[#EAE7DF] bg-white p-3 space-y-2">
-              <span className="font-bold text-[#171717] flex items-center gap-1">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#657A52]" />
+            <div className="rounded-xl border border-[#EAE7DF] bg-white p-3.5 space-y-2.5">
+              <span className="font-bold text-[#171717] flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-[#657A52]" />
                 {t.warranty}
               </span>
               <div>
-                <label className="text-[11px] text-[#737373]">{t.warrantyTypeLabel}</label>
+                <label className="text-xs font-medium text-[#737373]">{t.warrantyTypeLabel}</label>
                 <select
                   value={warrantyType}
                   onChange={(e) => setWarrantyType(e.target.value as WarrantyType)}
-                  className="mt-1 w-full rounded-lg border border-[#EAE7DF] p-1.5 text-xs text-[#171717]"
+                  className="mt-1 w-full rounded-lg border border-[#EAE7DF] p-2 text-sm text-[#171717]"
                 >
                   <option value="official_agent">{t.warrantyOfficial}</option>
                   <option value="shop_local">{t.warrantyShop}</option>
@@ -594,39 +594,39 @@ function ProductEditorForm({
                 </select>
               </div>
               <div>
-                <label className="text-[11px] text-[#737373]">{t.warrantyPeriodLabel}</label>
+                <label className="text-xs font-medium text-[#737373]">{t.warrantyPeriodLabel}</label>
                 <input
                   type="text"
                   value={warrantyPeriod}
                   onChange={(e) => setWarrantyPeriod(e.target.value)}
                   placeholder={copy.exampleWarrantyPeriod}
-                  className="mt-1 w-full rounded-lg border border-[#EAE7DF] p-1.5 text-xs text-[#171717]"
+                  className="mt-1 w-full rounded-lg border border-[#EAE7DF] p-2 text-sm text-[#171717]"
                 />
               </div>
               <div>
-                <label className="text-[11px] text-[#737373]">{copy.warrantyConditions}</label>
+                <label className="text-xs font-medium text-[#737373]">{copy.warrantyConditions}</label>
                 <input
                   type="text"
                   value={warrantyNotes}
                   onChange={(e) => setWarrantyNotes(e.target.value)}
                   placeholder={copy.exampleWarrantyConditions}
-                  className="mt-1 w-full rounded-lg border border-[#EAE7DF] p-1.5 text-xs text-[#171717]"
+                  className="mt-1 w-full rounded-lg border border-[#EAE7DF] p-2 text-sm text-[#171717]"
                 />
               </div>
             </div>
 
             {/* Delivery Signals */}
-            <div className="rounded-xl border border-[#EAE7DF] bg-white p-3 space-y-2">
-              <span className="font-bold text-[#171717] flex items-center gap-1">
-                <Truck className="h-3.5 w-3.5 text-blue-600" />
+            <div className="rounded-xl border border-[#EAE7DF] bg-white p-3.5 space-y-2.5">
+              <span className="font-bold text-[#171717] flex items-center gap-1.5">
+                <Truck className="h-4 w-4 text-blue-600" />
                 {t.delivery}
               </span>
               <div>
-                <label className="text-[11px] text-[#737373]">{t.deliveryTypeLabel}</label>
+                <label className="text-xs font-medium text-[#737373]">{t.deliveryTypeLabel}</label>
                 <select
                   value={deliveryType}
                   onChange={(e) => setDeliveryType(e.target.value as DeliveryType)}
-                  className="mt-1 w-full rounded-lg border border-[#EAE7DF] p-1.5 text-xs text-[#171717]"
+                  className="mt-1 w-full rounded-lg border border-[#EAE7DF] p-2 text-sm text-[#171717]"
                 >
                   <option value="same_day">{t.deliverySameDay}</option>
                   <option value="express_kurdistan">{t.deliveryExpress}</option>
@@ -634,40 +634,40 @@ function ProductEditorForm({
                 </select>
               </div>
               <div>
-                <label className="text-[11px] text-[#737373]">{t.deliveryCostLabel}</label>
+                <label className="text-xs font-medium text-[#737373]">{t.deliveryCostLabel}</label>
                 <input
                   type="number"
                   value={deliveryCostIqd}
                   onChange={(e) => setDeliveryCostIqd(Number(e.target.value))}
                   step={500}
                   placeholder="3000"
-                  className="mt-1 w-full rounded-lg border border-[#EAE7DF] p-1.5 text-xs text-[#171717]"
+                  className="mt-1 w-full rounded-lg border border-[#EAE7DF] p-2 text-sm text-[#171717]"
                 />
               </div>
               <div>
-                <label className="text-[11px] text-[#737373]">{copy.deliveryTimeHours}</label>
+                <label className="text-xs font-medium text-[#737373]">{copy.deliveryTimeHours}</label>
                 <input
                   type="number"
                   value={deliveryTimeHours}
                   onChange={(e) => setDeliveryTimeHours(Number(e.target.value))}
                   min={1}
-                  className="mt-1 w-full rounded-lg border border-[#EAE7DF] p-1.5 text-xs text-[#171717]"
+                  className="mt-1 w-full rounded-lg border border-[#EAE7DF] p-2 text-sm text-[#171717]"
                 />
               </div>
             </div>
 
             {/* Return Policy Signals */}
-            <div className="rounded-xl border border-[#EAE7DF] bg-white p-3 space-y-2">
-              <span className="font-bold text-[#171717] flex items-center gap-1">
-                <RotateCcw className="h-3.5 w-3.5 text-amber-600" />
+            <div className="rounded-xl border border-[#EAE7DF] bg-white p-3.5 space-y-2.5">
+              <span className="font-bold text-[#171717] flex items-center gap-1.5">
+                <RotateCcw className="h-4 w-4 text-amber-600" />
                 {t.returnPolicy}
               </span>
               <div>
-                <label className="text-[11px] text-[#737373]">{t.returnTypeLabel}</label>
+                <label className="text-xs font-medium text-[#737373]">{t.returnTypeLabel}</label>
                 <select
                   value={returnPolicyType}
                   onChange={(e) => setReturnPolicyType(e.target.value as ReturnPolicyType)}
-                  className="mt-1 w-full rounded-lg border border-[#EAE7DF] p-1.5 text-xs text-[#171717]"
+                  className="mt-1 w-full rounded-lg border border-[#EAE7DF] p-2 text-sm text-[#171717]"
                 >
                   <option value="money_back">{t.returnPolicyMoneyBack}</option>
                   <option value="exchange_only">{t.returnPolicyExchange}</option>
@@ -675,24 +675,24 @@ function ProductEditorForm({
                 </select>
               </div>
               <div>
-                <label className="text-[11px] text-[#737373]">{t.returnWindowLabel}</label>
+                <label className="text-xs font-medium text-[#737373]">{t.returnWindowLabel}</label>
                 <input
                   type="number"
                   value={returnWindowDays}
                   onChange={(e) => setReturnWindowDays(Number(e.target.value))}
                   min={0}
                   placeholder="3"
-                  className="mt-1 w-full rounded-lg border border-[#EAE7DF] p-1.5 text-xs text-[#171717]"
+                  className="mt-1 w-full rounded-lg border border-[#EAE7DF] p-2 text-sm text-[#171717]"
                 />
               </div>
               <div>
-                <label className="text-[11px] text-[#737373]">{copy.returnConditions}</label>
+                <label className="text-xs font-medium text-[#737373]">{copy.returnConditions}</label>
                 <input
                   type="text"
                   value={returnConditions}
                   onChange={(e) => setReturnConditions(e.target.value)}
                   placeholder={copy.exampleReturnConditions}
-                  className="mt-1 w-full rounded-lg border border-[#EAE7DF] p-1.5 text-xs text-[#171717]"
+                  className="mt-1 w-full rounded-lg border border-[#EAE7DF] p-2 text-sm text-[#171717]"
                 />
               </div>
             </div>

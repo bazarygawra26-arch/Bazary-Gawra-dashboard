@@ -41,18 +41,18 @@ export function CityBreakdown() {
     <div className="flex flex-col justify-between rounded-2xl border border-[#EAE7DF] bg-white p-5 shadow-xs">
       <div>
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#657A52]/10 text-[#657A52]">
-              <MapPin className="h-4 w-4" />
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#657A52]/10 text-[#657A52]">
+              <MapPin className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-[#171717]">{t.cityDistributionTitle}</h3>
-              <p className="text-[11px] text-[#737373]">{t.cityDistributionSubtitle}</p>
+              <h3 className="text-base font-bold text-[#171717]">{t.cityDistributionTitle}</h3>
+              <p className="text-xs text-[#737373]">{t.cityDistributionSubtitle}</p>
             </div>
           </div>
           <button
             onClick={() => setCurrentView('taxonomy')}
-            className="text-[11px] font-bold text-[#657A52] hover:underline"
+            className="text-xs sm:text-sm font-bold text-[#657A52] hover:underline"
           >
             {t.navTaxonomy}
           </button>
@@ -61,7 +61,7 @@ export function CityBreakdown() {
         <div className="mt-5 space-y-4">
           {cityData.map(city => (
             <div key={city.id} className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-sm">
                 <span className="font-bold text-[#171717]">
                   {city.localizedName}
                 </span>
@@ -69,10 +69,10 @@ export function CityBreakdown() {
                   {city.sellersCount} {copy.sellerCount} · {city.productsCount} {copy.productCount}
                 </span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-[#FAF9F6] border border-[#EAE7DF]">
+              <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#FAF9F6] border border-[#EAE7DF]">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${city.color}`}
-                  style={{ width: `${Math.max(8, city.percentage)}%` }}
+                  style={{ width: `${city.sellersCount > 0 ? Math.max(8, city.percentage) : 0}%` }}
                 />
               </div>
             </div>
@@ -80,12 +80,12 @@ export function CityBreakdown() {
         </div>
       </div>
 
-      <div className="mt-5 rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-3 text-start">
+      <div className="mt-5 rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-3.5 text-start">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold text-[#171717]">{copy.mainBazaars}</span>
-          <span className="text-[10px] font-bold text-[#657A52]">{copy.leadingSellerCities}</span>
+          <span className="text-xs sm:text-sm font-bold text-[#171717]">{copy.mainBazaars}</span>
+          <span className="text-xs font-bold text-[#657A52]">{copy.leadingSellerCities}</span>
         </div>
-        <p className="mt-1 text-[11px] text-[#737373] leading-relaxed">
+        <p className="mt-1 text-xs text-[#737373] leading-relaxed">
           {cityData
             .filter(city => city.sellersCount > 0)
             .sort((a, b) => b.sellersCount - a.sellersCount)

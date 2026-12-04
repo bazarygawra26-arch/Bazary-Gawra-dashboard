@@ -86,21 +86,21 @@ export function TaxonomyView() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight text-[#171717]">
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#171717]">
           {t.taxonomyTitle}
         </h1>
-        <p className="mt-1 text-xs text-[#737373]">
+        <p className="mt-1 text-sm text-[#737373]">
           {t.taxonomySubtitle}
         </p>
       </div>
 
       {/* SECTION 1: Cities & Bazaars in Kurdistan */}
       <div className="rounded-2xl border border-[#EAE7DF] bg-white p-5 shadow-xs">
-        <div className="flex items-center gap-2 border-b border-[#EAE7DF] pb-3">
+        <div className="flex items-center gap-2.5 border-b border-[#EAE7DF] pb-3.5">
           <MapPin className="h-5 w-5 text-[#657A52]" />
           <div>
-            <h2 className="text-sm font-bold text-[#171717]">{copy.citiesAndBazaarsTitle}</h2>
-            <p className="text-[11px] text-[#737373]">{copy.citiesAndBazaarsSubtitle}</p>
+            <h2 className="text-base font-bold text-[#171717]">{copy.citiesAndBazaarsTitle}</h2>
+            <p className="text-xs text-[#737373]">{copy.citiesAndBazaarsSubtitle}</p>
           </div>
         </div>
 
@@ -116,25 +116,25 @@ export function TaxonomyView() {
               >
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-extrabold text-[#171717]">
+                    <h3 className="text-base font-extrabold text-[#171717]">
                       {language === 'ku' ? city.name_ku : language === 'ar' ? city.name_ar : city.name_en}
                     </h3>
-                    <p className="text-[10px] text-[#737373]">{city.name_en}</p>
+                    <p className="text-xs text-[#737373]">{city.name_en}</p>
                   </div>
-                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
                     {verifiedCitySellers.length} {copy.verifiedCount}
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-[10px] font-bold tracking-wider text-[#737373]">
+                  <span className="text-xs font-bold tracking-wider text-[#737373]">
                     {copy.mainBazaarsLabel}
                   </span>
-                  <div className="mt-1.5 flex flex-wrap gap-1">
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {city.bazaars.map((bazaar, idx) => (
                       <span
                         key={idx}
-                        className="rounded-md border border-[#EAE7DF] bg-white px-2 py-0.5 text-[10px] font-medium text-[#171717]"
+                        className="rounded-md border border-[#EAE7DF] bg-white px-2.5 py-0.5 text-xs font-medium text-[#171717]"
                       >
                         {bazaar}
                       </span>
@@ -142,7 +142,7 @@ export function TaxonomyView() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-[#EAE7DF] pt-2 text-[11px] text-[#737373]">
+                <div className="flex items-center justify-between border-t border-[#EAE7DF] pt-2.5 text-xs text-[#737373]">
                   <span>{copy.totalSellers}</span>
                   <span className="font-bold text-[#171717]">{citySellers.length} {copy.storeCount}</span>
                 </div>
@@ -154,14 +154,14 @@ export function TaxonomyView() {
 
       {/* SECTION 2: Marketplace Categories */}
       <div className="rounded-2xl border border-[#EAE7DF] bg-white p-5 shadow-xs">
-        <div className="flex items-center justify-between border-b border-[#EAE7DF] pb-3">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between border-b border-[#EAE7DF] pb-3.5">
+          <div className="flex items-center gap-2.5">
             <Layers className="h-5 w-5 text-[#F4B942]" />
             <div>
-              <h2 className="text-sm font-bold text-[#171717]">
+              <h2 className="text-base font-bold text-[#171717]">
                 {copy.marketplaceCategoriesTitle}
               </h2>
-              <p className="text-[11px] text-[#737373]">
+              <p className="text-xs text-[#737373]">
                 {copy.marketplaceCategoriesSubtitle}
               </p>
             </div>
@@ -170,7 +170,7 @@ export function TaxonomyView() {
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F4B942] hover:bg-[#E2A732] text-neutral-950 text-xs font-bold shadow-2xs transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F4B942] hover:bg-[#E2A732] text-neutral-950 text-sm font-bold shadow-2xs transition-all cursor-pointer"
           >
             <Plus className="h-4 w-4 stroke-[2.5]" />
             <span>{copy.addCategory}</span>
@@ -184,23 +184,23 @@ export function TaxonomyView() {
             return (
               <div
                 key={cat.id}
-                className="flex items-start gap-3.5 rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-3.5"
+                className="flex items-start gap-3.5 rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-4"
               >
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white border border-[#EAE7DF] shadow-xs">
                   {getCategoryIcon(cat.icon)}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-1">
-                    <h3 className="text-xs font-extrabold text-[#171717] truncate">
+                    <h3 className="text-sm font-extrabold text-[#171717] truncate">
                       {language === 'ku' ? cat.name_ku : language === 'ar' ? cat.name_ar : cat.name_en}
                     </h3>
-                    <span className="text-[10px] font-bold text-[#657A52] shrink-0">
+                    <span className="text-xs font-bold text-[#657A52] shrink-0">
                       {catProducts.length} {copy.productCountLabel}
                     </span>
                   </div>
 
                   {/* Trilingual Subtitles */}
-                  <div className="mt-1 space-y-0.5 text-[10px] text-[#737373]">
+                  <div className="mt-1.5 space-y-1 text-xs text-[#737373]">
                     <div className="flex items-center gap-1">
                       <span className="font-semibold text-neutral-500">{copy.categoryKurdishLabel}</span>
                       <span className="truncate text-neutral-800">{cat.name_ku}</span>
@@ -231,10 +231,10 @@ export function TaxonomyView() {
                   <Globe className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-extrabold text-[#171717]">
+                  <h3 className="text-base font-extrabold text-[#171717]">
                     {copy.newCategoryTitle}
                   </h3>
-                  <p className="text-[11px] text-[#737373]">
+                  <p className="text-xs text-[#737373]">
                     {copy.newCategorySubtitle}
                   </p>
                 </div>
@@ -248,7 +248,7 @@ export function TaxonomyView() {
               </button>
             </div>
 
-            <form onSubmit={handleCreateCategory} className="space-y-3.5 text-xs">
+            <form onSubmit={handleCreateCategory} className="space-y-3.5 text-sm">
               <div>
                 <label className="block font-bold text-neutral-800 mb-1">
                   {copy.categoryKurdishLabel} *

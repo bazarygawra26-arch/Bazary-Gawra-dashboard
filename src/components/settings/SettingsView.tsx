@@ -11,7 +11,6 @@ import {
   RefreshCw, 
   Download, 
   FileCode2,
-  RotateCcw,
   ShieldCheck
 } from 'lucide-react';
 
@@ -24,7 +23,6 @@ export function SettingsView() {
     recheckSupabase, 
     sellers, 
     products, 
-    resetDemoData 
   } = useAdmin();
   const copy = adminPanelTranslations[language];
 
@@ -198,10 +196,10 @@ END $$;
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight text-[#171717]">
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#171717]">
           {t.settingsTitle}
         </h1>
-        <p className="mt-1 text-xs text-[#737373]">
+        <p className="mt-1 text-sm text-[#737373]">
           {t.settingsSubtitle}
         </p>
       </div>
@@ -216,29 +214,29 @@ END $$;
               <Database className="h-5 w-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-extrabold text-[#171717]">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-base font-extrabold text-[#171717]">
                   {t.supabaseConfigTitle}
                 </h3>
-                <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ${
                   isSupabaseLive 
                     ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' 
                     : 'bg-amber-50 text-amber-800 border border-amber-200'
                 }`}>
                   {isSupabaseLive ? (
                     <>
-                      <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                       {copy.liveConnected}
                     </>
                   ) : (
                     <>
-                      <AlertCircle className="h-3 w-3 text-amber-600" />
-                      {copy.localPersistentMode}
+                      <AlertCircle className="h-3.5 w-3.5 text-amber-600" />
+                      {t.dbMock}
                     </>
                   )}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-[#737373] leading-relaxed">
+              <p className="mt-1 text-sm text-[#737373] leading-relaxed">
                 {supabaseMessage}
               </p>
             </div>
@@ -247,20 +245,20 @@ END $$;
           <button
             onClick={handleRecheck}
             disabled={isChecking}
-            className="flex items-center gap-1.5 rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-4 py-2 text-xs font-bold text-[#171717] hover:bg-white shadow-xs transition-colors shrink-0"
+            className="flex items-center gap-2 rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-4 py-2.5 text-sm font-bold text-[#171717] hover:bg-white shadow-xs transition-colors shrink-0"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${isChecking ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 ${isChecking ? 'animate-spin' : ''}`} />
             <span>{isChecking ? copy.verifying : copy.checkHealth}</span>
           </button>
         </div>
 
         {/* Credentials Info Helper */}
-        <div className="mt-4 rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-3 text-xs">
+        <div className="mt-4 rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-3.5 text-sm">
           <p className="text-[#171717] font-semibold">{copy.connectSupabaseTitle}</p>
-          <p className="mt-1 text-[#737373] leading-relaxed">
+          <p className="mt-1 text-xs sm:text-sm text-[#737373] leading-relaxed">
             {copy.createEditEnv}
           </p>
-          <pre className="mt-2 rounded-lg bg-[#171717] p-2.5 text-[11px] text-white overflow-x-auto font-mono">
+          <pre className="mt-2 rounded-lg bg-[#171717] p-3 text-xs text-white overflow-x-auto font-mono">
             NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co&#10;NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
           </pre>
         </div>
@@ -270,8 +268,8 @@ END $$;
         <div className="flex items-start gap-3">
           <ShieldCheck className="h-5 w-5 shrink-0 text-[#657A52]" />
           <div>
-            <h3 className="text-sm font-extrabold text-[#171717]">{copy.securityModel}</h3>
-            <p className="mt-1 text-xs leading-relaxed text-[#737373]">
+            <h3 className="text-base font-extrabold text-[#171717]">{copy.securityModel}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-[#737373]">
               {copy.securityModelDescription}
             </p>
           </div>
@@ -281,13 +279,13 @@ END $$;
       {/* SQL Migration Generator Card */}
       <div className="rounded-2xl border border-[#EAE7DF] bg-white p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#EAE7DF] pb-4">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <FileCode2 className="h-5 w-5 text-[#657A52]" />
             <div>
-              <h3 className="text-sm font-extrabold text-[#171717]">
+              <h3 className="text-base font-extrabold text-[#171717]">
                 {copy.schemaScriptTitle}
               </h3>
-              <p className="text-[11px] text-[#737373]">
+              <p className="text-xs text-[#737373]">
                 {copy.schemaScriptDescription}
               </p>
             </div>
@@ -295,43 +293,30 @@ END $$;
 
           <button
             onClick={handleCopySql}
-            className="flex items-center gap-1.5 rounded-xl bg-[#657A52] px-4 py-2 text-xs font-bold text-white hover:bg-[#536543] shadow-sm transition-all"
+            className="flex items-center gap-2 rounded-xl bg-[#657A52] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#536543] shadow-sm transition-all"
           >
             <Copy className="h-4 w-4" />
             <span>{copied ? t.copiedToClipboard : t.copySqlScript}</span>
           </button>
         </div>
 
-        <div className="mt-4 max-h-72 overflow-y-auto rounded-xl border border-[#EAE7DF] bg-[#171717] p-4 text-[11px] text-[#FAF9F6] font-mono leading-relaxed">
+        <div className="mt-4 max-h-72 overflow-y-auto rounded-xl border border-[#EAE7DF] bg-[#171717] p-4 text-xs text-[#FAF9F6] font-mono leading-relaxed">
           <pre>{sqlMigrationScript}</pre>
         </div>
       </div>
 
       {/* Operational Maintenance & Backups */}
       <div className="rounded-2xl border border-[#EAE7DF] bg-white p-5 shadow-xs">
-        <h3 className="text-sm font-extrabold text-[#171717]">{copy.backupTitle}</h3>
-        <p className="text-xs text-[#737373]">{copy.backupDescription}</p>
+        <h3 className="text-base font-extrabold text-[#171717]">{copy.backupTitle}</h3>
+        <p className="mt-1 text-sm text-[#737373]">{copy.backupDescription}</p>
 
         <div className="mt-4 flex flex-wrap gap-3">
           <button
             onClick={handleExportFullJson}
-            className="flex items-center gap-1.5 rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-4 py-2 text-xs font-bold text-[#171717] hover:bg-white transition-colors"
+            className="flex items-center gap-2 rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-4 py-2.5 text-sm font-bold text-[#171717] hover:bg-white transition-colors"
           >
             <Download className="h-4 w-4 text-[#657A52]" />
             <span>{copy.exportBackup}</span>
-          </button>
-
-          <button
-            onClick={() => {
-              if (confirm(copy.confirmResetDemo)) {
-                resetDemoData();
-                alert(t.seedSuccess);
-              }
-            }}
-            className="flex items-center gap-1.5 rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-4 py-2 text-xs font-bold text-amber-800 hover:bg-amber-50 transition-colors"
-          >
-            <RotateCcw className="h-4 w-4 text-amber-600" />
-            <span>{t.seedSampleData}</span>
           </button>
         </div>
       </div>

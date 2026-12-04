@@ -3,24 +3,25 @@
 import React, { useState } from 'react';
 import { useAdmin } from '@/lib/store';
 import { Seller, VerificationStatus, KurdishCity } from '@/types/database';
-import { 
-  Search, 
-  CheckCircle2, 
-  Clock, 
-  AlertCircle, 
-  XCircle, 
-  Phone, 
-  MessageSquare, 
-  MapPin, 
-  Package, 
-  Plus, 
-  Eye, 
-  ShieldCheck, 
+import {
+  Search,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  XCircle,
+  Phone,
+  MessageSquare,
+  MapPin,
+  Package,
+  Plus,
+  Eye,
+  ShieldCheck,
   X,
   Edit2,
   Download,
   Languages,
-  Loader2
+  Loader2,
+  Store,
 } from 'lucide-react';
 import { downloadCsv, formatIqd } from '@/lib/utils';
 import { ImageUploadDropzone } from '@/components/common/ImageUploadDropzone';
@@ -53,7 +54,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
     const matchesStatus = statusFilter === 'all' || seller.verification_status === statusFilter;
     const matchesCity = cityFilter === 'all' || seller.city === cityFilter;
     const q = searchQuery.toLowerCase().trim();
-    const matchesSearch = !q || 
+    const matchesSearch = !q ||
       seller.id.toLowerCase().includes(q) ||
       seller.name_ku.toLowerCase().includes(q) ||
       seller.name_en.toLowerCase().includes(q) ||
@@ -69,28 +70,28 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
     switch (status) {
       case 'verified':
         return (
-          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800">
             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
             {t.statusVerified}
           </span>
         );
       case 'pending':
         return (
-          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-bold text-amber-800">
             <Clock className="h-3.5 w-3.5 text-amber-600 shrink-0" />
             {t.statusPending}
           </span>
         );
       case 'suspended':
         return (
-          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-xs font-bold text-rose-800">
+          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-rose-50 border border-rose-200 px-3 py-1 text-xs font-bold text-rose-800">
             <XCircle className="h-3.5 w-3.5 text-rose-600 shrink-0" />
             {t.statusSuspended}
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-gray-50 border border-gray-200 px-2.5 py-0.5 text-xs font-bold text-gray-700">
+          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-gray-50 border border-gray-200 px-3 py-1 text-xs font-bold text-gray-700">
             <AlertCircle className="h-3.5 w-3.5 text-gray-500" />
             {t.statusUnverified}
           </span>
@@ -120,10 +121,10 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
       {/* Header & Actions */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-extrabold tracking-tight text-[#171717]">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#171717]">
             {t.merchantsTitle}
           </h1>
-          <p className="mt-1 text-xs text-[#737373]">
+          <p className="mt-1 text-sm text-[#737373]">
             {t.merchantsSubtitle}
           </p>
         </div>
@@ -131,7 +132,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
         <div className="flex items-center gap-2.5">
           <button
             onClick={handleExportCsv}
-            className="flex items-center gap-1.5 rounded-xl border border-[#EAE7DF] bg-white px-3.5 py-2 text-xs font-bold text-[#171717] hover:bg-[#FAF9F6] shadow-xs transition-colors"
+            className="flex items-center gap-2 rounded-xl border border-[#EAE7DF] bg-white px-4 py-2.5 text-sm font-bold text-[#171717] hover:bg-[#FAF9F6] shadow-xs transition-colors"
           >
             <Download className="h-4 w-4 text-[#737373]" />
             <span>{t.exportCsv}</span>
@@ -139,7 +140,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
 
           <button
             onClick={onOpenNewSeller}
-            className="flex items-center gap-1.5 rounded-xl bg-[#657A52] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#536543] active:scale-95 transition-all"
+            className="flex items-center gap-2 rounded-xl bg-[#657A52] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#536543] active:scale-95 transition-all"
           >
             <Plus className="h-4 w-4" />
             <span>{t.addMerchant}</span>
@@ -156,17 +157,17 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t.searchMerchants}
-            className="w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] py-2 text-xs text-[#171717] placeholder:text-[#737373] focus:border-[#657A52] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#657A52]/20 rtl:pl-4 rtl:pr-10 ltr:pl-10 ltr:pr-4"
+            className="w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] py-2.5 text-sm text-[#171717] placeholder:text-[#737373] focus:border-[#657A52] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#657A52]/20 rtl:pl-4 rtl:pr-10 ltr:pl-10 ltr:pr-4"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Status Filter */}
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label={t.filterByStatus}
-            className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-[#171717] focus:border-[#657A52] focus:outline-none"
+            className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-sm font-medium text-[#171717] focus:border-[#657A52] focus:outline-none"
           >
             <option value="all">{t.allStatuses}</option>
             <option value="verified">{t.statusVerified}</option>
@@ -180,7 +181,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
             value={cityFilter}
             onChange={(e) => setCityFilter(e.target.value)}
             aria-label={t.filterByCity}
-            className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-[#171717] focus:border-[#657A52] focus:outline-none"
+            className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] px-3.5 py-2.5 text-sm font-medium text-[#171717] focus:border-[#657A52] focus:outline-none"
           >
             <option value="all">{t.allCities}</option>
             <option value="Sulaymaniyah">{getLocalizedCity('Sulaymaniyah', language)}</option>
@@ -195,107 +196,118 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
       {/* Sellers Table */}
       <div className="overflow-hidden rounded-2xl border border-[#EAE7DF] bg-white shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-start text-xs">
+          <table className="w-full text-start text-sm">
             <thead className="border-b border-[#EAE7DF] bg-[#FAF9F6] text-[#737373]">
               <tr>
-                <th className="px-4 py-3.5 font-bold text-start whitespace-nowrap min-w-[190px]">{copy.sellerId}</th>
-                <th className="px-4 py-3.5 font-bold text-start min-w-[200px]">{t.merchantName}</th>
-                <th className="px-4 py-3.5 font-bold text-start whitespace-nowrap min-w-[130px]">{t.merchantCityBazaar}</th>
-                <th className="px-4 py-3.5 font-bold text-start whitespace-nowrap min-w-[140px]">{t.merchantContact}</th>
-                <th className="px-4 py-3.5 font-bold text-start whitespace-nowrap min-w-[110px]">{t.merchantProducts}</th>
-                <th className="px-4 py-3.5 font-bold text-start whitespace-nowrap min-w-[140px]">{t.merchantTrust}</th>
-                <th className="px-4 py-3.5 font-bold text-center whitespace-nowrap min-w-[120px]">{t.merchantActions}</th>
+                <th className="px-4 py-4 font-bold text-start whitespace-nowrap min-w-[190px]">{copy.sellerId}</th>
+                <th className="px-4 py-4 font-bold text-start min-w-[220px]">{t.merchantName}</th>
+                <th className="px-4 py-4 font-bold text-start whitespace-nowrap min-w-[140px]">{t.merchantCityBazaar}</th>
+                <th className="px-4 py-4 font-bold text-start whitespace-nowrap min-w-[150px]">{t.merchantContact}</th>
+                <th className="px-4 py-4 font-bold text-start whitespace-nowrap min-w-[120px]">{t.merchantProducts}</th>
+                <th className="px-4 py-4 font-bold text-start whitespace-nowrap min-w-[150px]">{t.merchantTrust}</th>
+                <th className="px-4 py-4 font-bold text-center whitespace-nowrap min-w-[130px]">{t.merchantActions}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EAE7DF]">
               {filteredSellers.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-[#737373]">
+                  <td colSpan={7} className="py-14 text-center text-sm text-[#737373]">
                     {copy.noSellersMatch}
                   </td>
                 </tr>
               ) : (
                 filteredSellers.map((seller) => {
                   const sellerProducts = products.filter(p => p.seller_id === seller.id);
+                  const thumb = seller.facade_image_url || seller.logo_url;
 
                   return (
                     <tr key={seller.id} className="hover:bg-[#FAF9F6]/80 transition-colors">
-                      <td className="px-4 py-3.5 align-top">
-                        <code className="block max-w-[190px] break-all font-mono text-[10px] text-[#737373]" title={seller.id}>
+                      <td className="px-4 py-4 align-top">
+                        <code className="block max-w-[190px] break-all font-mono text-xs text-[#737373]" title={seller.id}>
                           {seller.id || '—'}
                         </code>
                       </td>
                       {/* Name & Facade Avatar */}
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-4">
                         <div className="flex items-center gap-3">
-                          <img
-                            src={seller.facade_image_url || seller.logo_url}
-                            alt={seller.name_en}
-                            className="h-10 w-10 shrink-0 rounded-xl object-cover border border-[#EAE7DF]"
-                          />
+                          {thumb ? (
+                            <img
+                              src={thumb}
+                              alt={seller.name_en || seller.name_ku}
+                              className="h-11 w-11 shrink-0 rounded-xl object-cover border border-[#EAE7DF]"
+                            />
+                          ) : (
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] text-[#A3A3A3]">
+                              <Store className="h-5 w-5" />
+                            </div>
+                          )}
                           <div>
                             <div className="flex items-center gap-1.5">
-                              <span className="font-extrabold text-sm text-[#171717]">
+                              <span className="font-extrabold text-[15px] text-[#171717]">
                                 {getLocalizedField(seller, 'name', language)}
                               </span>
                               {seller.verification_status === 'verified' && (
                                 <ShieldCheck className="h-4 w-4 text-[#657A52]" />
                               )}
                             </div>
-                            <p className="text-[11px] text-[#737373]">{seller.owner_name}</p>
+                            <p className="text-xs text-[#737373]">{seller.owner_name}</p>
                           </div>
                         </div>
                       </td>
 
                       {/* City & Bazaar */}
-                      <td className="px-4 py-3.5">
-                        <div className="flex items-center gap-1.5 font-semibold text-[#171717]">
-                          <MapPin className="h-3.5 w-3.5 text-[#657A52]" />
+                      <td className="px-4 py-4">
+                        <div className="flex items-center gap-1.5 font-semibold text-sm text-[#171717]">
+                          <MapPin className="h-4 w-4 text-[#657A52]" />
                           <span>{getLocalizedCity(seller.city, language)}</span>
                         </div>
-                        <p className="text-[11px] text-[#737373]">{seller.bazaar_name}</p>
+                        <p className="mt-0.5 text-xs text-[#737373]">{seller.bazaar_name || '—'}</p>
                       </td>
 
                       {/* Contact Channels */}
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-4">
                         <div className="flex items-center gap-2">
-                          <a
-                            href={`https://wa.me/${seller.whatsapp}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 border border-emerald-200 px-2 py-1 text-[11px] font-bold text-emerald-800 hover:bg-emerald-100 transition-colors"
-                            title={t.directWhatsApp}
-                          >
-                            <MessageSquare className="h-3 w-3 text-emerald-600" />
-                            <span>WhatsApp</span>
-                          </a>
-                          <a
-                            href={`tel:${seller.phone}`}
-                            className="inline-flex items-center gap-1 rounded-lg bg-gray-50 border border-gray-200 px-2 py-1 text-[11px] font-semibold text-gray-700 hover:bg-gray-100 transition-colors"
-                            title={t.callPhone}
-                          >
-                            <Phone className="h-3 w-3" />
-                            <span>{seller.phone}</span>
-                          </a>
+                          {seller.whatsapp && (
+                            <a
+                              href={`https://wa.me/${seller.whatsapp}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition-colors"
+                              title={t.directWhatsApp}
+                            >
+                              <MessageSquare className="h-3.5 w-3.5 text-emerald-600" />
+                              <span>WhatsApp</span>
+                            </a>
+                          )}
+                          {seller.phone && (
+                            <a
+                              href={`tel:${seller.phone}`}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-gray-50 border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-100 transition-colors"
+                              title={t.callPhone}
+                            >
+                              <Phone className="h-3.5 w-3.5" />
+                              <span>{seller.phone}</span>
+                            </a>
+                          )}
                         </div>
                       </td>
 
                       {/* Products Count */}
-                      <td className="px-4 py-3.5 whitespace-nowrap">
+                      <td className="px-4 py-4 whitespace-nowrap">
                         <button
                           onClick={() => setSelectedDrawerSeller(seller)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#EAE7DF] bg-[#FAF9F6] px-2.5 py-1 text-xs font-bold text-[#171717] hover:border-[#657A52] hover:bg-white transition-colors"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-1.5 text-xs font-bold text-[#171717] hover:border-[#657A52] hover:bg-white transition-colors"
                         >
-                          <Package className="h-3.5 w-3.5 text-[#F4B942]" />
+                          <Package className="h-4 w-4 text-[#F4B942]" />
                           <span>{sellerProducts.length} {copy.productCountLabel}</span>
                         </button>
                       </td>
 
                       {/* Trust & Status */}
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <div className="space-y-1">
+                      <td className="px-4 py-4 whitespace-nowrap">
+                        <div className="space-y-1.5">
                           <div className="whitespace-nowrap">{getStatusBadge(seller.verification_status)}</div>
-                          <div className="flex items-center gap-1.5 text-[10px] text-[#737373] whitespace-nowrap">
+                          <div className="flex items-center gap-1.5 text-xs text-[#737373] whitespace-nowrap">
                             <span>{copy.trustScore}:</span>
                             <span className="font-bold text-[#171717]">{seller.transparency_score}٪</span>
                           </div>
@@ -303,7 +315,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                       </td>
 
                       {/* Actions */}
-                      <td className="px-4 py-3.5 text-center whitespace-nowrap">
+                      <td className="px-4 py-4 text-center whitespace-nowrap">
                         <div className="flex items-center justify-center gap-1.5 whitespace-nowrap">
                           {/* Verification Review Modal Button */}
                           <button
@@ -311,7 +323,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                               setVerifyingSeller(seller);
                               setAdminNotes(seller.notes || '');
                             }}
-                            className="rounded-lg border border-[#EAE7DF] p-1.5 text-[#737373] hover:border-[#657A52] hover:bg-[#657A52]/10 hover:text-[#657A52] transition-colors"
+                            className="rounded-lg border border-[#EAE7DF] p-2 text-[#737373] hover:border-[#657A52] hover:bg-[#657A52]/10 hover:text-[#657A52] transition-colors"
                             title={t.verifySeller}
                           >
                             <ShieldCheck className="h-4 w-4" />
@@ -320,7 +332,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                           {/* Inventory Drawer Button */}
                           <button
                             onClick={() => setSelectedDrawerSeller(seller)}
-                            className="rounded-lg border border-[#EAE7DF] p-1.5 text-[#737373] hover:border-[#F4B942] hover:bg-[#F4B942]/10 hover:text-[#171717] transition-colors"
+                            className="rounded-lg border border-[#EAE7DF] p-2 text-[#737373] hover:border-[#F4B942] hover:bg-[#F4B942]/10 hover:text-[#171717] transition-colors"
                             title={t.viewInventory}
                           >
                             <Eye className="h-4 w-4" />
@@ -329,7 +341,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                           {/* Edit Seller Profile */}
                           <button
                             onClick={() => setEditingSeller(seller)}
-                            className="rounded-lg border border-[#EAE7DF] p-1.5 text-[#737373] hover:border-gray-400 hover:bg-gray-100 hover:text-[#171717] transition-colors"
+                            className="rounded-lg border border-[#EAE7DF] p-2 text-[#737373] hover:border-gray-400 hover:bg-gray-100 hover:text-[#171717] transition-colors"
                             title={t.editSeller}
                           >
                             <Edit2 className="h-4 w-4" />
@@ -350,15 +362,15 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
           <div className="relative w-full max-w-2xl rounded-2xl border border-[#EAE7DF] bg-white p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#EAE7DF] pb-4">
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#657A52]/10 text-[#657A52]">
                   <ShieldCheck className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-[#171717]">
+                  <h3 className="text-lg font-extrabold text-[#171717]">
                     {t.verificationDetails}
                   </h3>
-                  <p className="text-xs text-[#737373]">
+                  <p className="text-sm text-[#737373]">
                     {getLocalizedField(verifyingSeller, 'name', language)}
                   </p>
                 </div>
@@ -374,57 +386,65 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
             <div className="mt-4 space-y-4">
               {/* Shop Facade Photo Banner */}
               <div>
-                <p className="text-xs font-bold text-[#171717] mb-1.5">{t.shopFacade}</p>
+                <p className="text-sm font-bold text-[#171717] mb-1.5">{t.shopFacade}</p>
                 <div className="relative overflow-hidden rounded-xl border border-[#EAE7DF] bg-[#FAF9F6]">
-                  <img
-                    src={verifyingSeller.facade_image_url}
-                    alt={t.shopFacade}
-                    className="h-56 w-full object-cover"
-                  />
-                  <div className="absolute bottom-2 rtl:right-2 ltr:left-2 rounded-lg bg-black/70 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+                  {verifyingSeller.facade_image_url ? (
+                    <img
+                      src={verifyingSeller.facade_image_url}
+                      alt={t.shopFacade}
+                      className="h-56 w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-40 w-full items-center justify-center text-[#A3A3A3]">
+                      <Store className="h-10 w-10" />
+                    </div>
+                  )}
+                  <div className="absolute bottom-2 rtl:right-2 ltr:left-2 rounded-lg bg-black/70 px-3 py-1 text-xs font-semibold text-white backdrop-blur-xs">
                     {copy.physicalInspection}
                   </div>
                 </div>
               </div>
 
               {/* Physical Address & Contact Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-3">
-                  <span className="text-[#737373] font-medium">{t.bazaarLocation}</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-3.5">
+                  <span className="text-[#737373] font-medium text-xs">{t.bazaarLocation}</span>
                   <p className="mt-1 font-bold text-[#171717]">
-                    {getLocalizedCity(verifyingSeller.city, language)} — {verifyingSeller.bazaar_name}
+                    {getLocalizedCity(verifyingSeller.city, language)} — {verifyingSeller.bazaar_name || '—'}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[#737373]">{verifyingSeller.address_details}</p>
+                  <p className="mt-0.5 text-xs text-[#737373]">{verifyingSeller.address_details}</p>
                 </div>
 
-                <div className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-3">
-                  <span className="text-[#737373] font-medium">{t.merchantContact}</span>
+                <div className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-3.5">
+                  <span className="text-[#737373] font-medium text-xs">{t.merchantContact}</span>
                   <p className="mt-1 font-bold text-[#171717]">
                     {verifyingSeller.owner_name}
                   </p>
                   <div className="mt-1 flex items-center gap-2">
-                    <span className="text-[11px] text-[#737373]">{verifyingSeller.phone}</span>
-                    <a
-                      href={`https://wa.me/${verifyingSeller.whatsapp}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[11px] font-bold text-emerald-700 hover:underline"
-                    >
-                      (واتسئاپ)
-                    </a>
+                    <span className="text-xs text-[#737373]">{verifyingSeller.phone}</span>
+                    {verifyingSeller.whatsapp && (
+                      <a
+                        href={`https://wa.me/${verifyingSeller.whatsapp}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-bold text-emerald-700 hover:underline"
+                      >
+                        (WhatsApp)
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>
 
               {/* Internal Notes */}
               <div>
-                <label className="text-xs font-bold text-[#171717]">{t.verificationNotes}</label>
+                <label className="text-sm font-bold text-[#171717]">{t.verificationNotes}</label>
                 <textarea
                   value={adminNotes}
                   onChange={(e) => setAdminNotes(e.target.value)}
                   rows={3}
                   placeholder={copy.verificationNotesPlaceholder}
-                  className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-3 text-xs text-[#171717] focus:border-[#657A52] focus:bg-white focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-3 text-sm text-[#171717] focus:border-[#657A52] focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -436,7 +456,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                       updateSellerVerification(verifyingSeller.id, 'suspended', adminNotes);
                       setVerifyingSeller(null);
                     }}
-                    className="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800 hover:bg-rose-100 transition-colors"
+                    className="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-sm font-bold text-rose-800 hover:bg-rose-100 transition-colors"
                   >
                     {t.confirmSuspend}
                   </button>
@@ -445,9 +465,9 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                       updateSellerVerification(verifyingSeller.id, 'unverified', adminNotes);
                       setVerifyingSeller(null);
                     }}
-                    className="rounded-xl border border-[#EAE7DF] bg-white px-3 py-2 text-xs font-semibold text-[#737373] hover:bg-[#FAF9F6]"
+                    className="rounded-xl border border-[#EAE7DF] bg-white px-3.5 py-2 text-sm font-semibold text-[#737373] hover:bg-[#FAF9F6]"
                   >
-                    پەسەندنەکراو
+                    {t.statusUnverified}
                   </button>
                 </div>
 
@@ -456,7 +476,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                     updateSellerVerification(verifyingSeller.id, 'verified', adminNotes);
                     setVerifyingSeller(null);
                   }}
-                  className="flex items-center gap-1.5 rounded-xl bg-[#657A52] px-4 py-2 text-xs font-bold text-white hover:bg-[#536543] shadow-sm transition-all"
+                  className="flex items-center gap-2 rounded-xl bg-[#657A52] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#536543] shadow-sm transition-all"
                 >
                   <CheckCircle2 className="h-4 w-4" />
                   <span>{t.confirmVerify}</span>
@@ -474,15 +494,15 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
             <div className="flex items-center justify-between border-b border-[#EAE7DF] pb-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-extrabold text-[#171717]">
+                  <h3 className="text-lg font-extrabold text-[#171717]">
                     {getLocalizedField(selectedDrawerSeller, 'name', language)}
                   </h3>
                   {selectedDrawerSeller.verification_status === 'verified' && (
                     <ShieldCheck className="h-4 w-4 text-[#657A52]" />
                   )}
                 </div>
-                <p className="text-xs text-[#737373]">
-                  {getLocalizedCity(selectedDrawerSeller.city, language)} — {selectedDrawerSeller.bazaar_name}
+                <p className="text-sm text-[#737373]">
+                  {getLocalizedCity(selectedDrawerSeller.city, language)} — {selectedDrawerSeller.bazaar_name || '—'}
                 </p>
               </div>
 
@@ -497,7 +517,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
             {/* Inventory List */}
             <div className="mt-4 flex-1">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-[#171717]">
+                <span className="text-sm font-bold text-[#171717]">
                   {copy.sellerProductsTitle} ({products.filter(p => p.seller_id === selectedDrawerSeller.id).length} {copy.productCountLabel})
                 </span>
                 {onOpenNewProductForSeller && (
@@ -507,17 +527,17 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                       setSelectedDrawerSeller(null);
                       onOpenNewProductForSeller(id);
                     }}
-                    className="flex items-center gap-1 text-xs font-bold text-[#657A52] hover:underline"
+                    className="flex items-center gap-1.5 text-sm font-bold text-[#657A52] hover:underline"
                   >
-                    <Plus className="h-3.5 w-3.5" />
+                    <Plus className="h-4 w-4" />
                     <span>{t.addProduct}</span>
                   </button>
                 )}
               </div>
 
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {products.filter(p => p.seller_id === selectedDrawerSeller.id).length === 0 ? (
-                  <p className="py-8 text-center text-xs text-[#737373]">
+                  <p className="py-10 text-center text-sm text-[#737373]">
                     {copy.sellerNoProducts}
                   </p>
                 ) : (
@@ -528,23 +548,29 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                         key={product.id}
                         className="flex items-center gap-3 rounded-xl border border-[#EAE7DF] p-3 hover:bg-[#FAF9F6] transition-colors"
                       >
-                        <img
-                          src={product.primary_image}
-                          alt={product.name_en || product.name_ku}
-                          className="h-12 w-12 rounded-lg object-cover border border-[#EAE7DF]"
-                        />
+                        {product.primary_image ? (
+                          <img
+                            src={product.primary_image}
+                            alt={product.name_en || product.name_ku}
+                            className="h-13 w-13 rounded-lg object-cover border border-[#EAE7DF]"
+                          />
+                        ) : (
+                          <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-lg border border-[#EAE7DF] bg-[#FAF9F6] text-[#A3A3A3]">
+                            <Package className="h-5 w-5" />
+                          </div>
+                        )}
                         <div className="flex-1">
-                          <h4 className="text-xs font-bold text-[#171717] line-clamp-1">
+                          <h4 className="text-sm font-bold text-[#171717] line-clamp-1">
                             {getLocalizedField(product, 'name', language)}
                           </h4>
-                          <div className="mt-0.5 flex items-center gap-2 text-[11px]">
+                          <div className="mt-0.5 flex items-center gap-2 text-xs">
                             <span className="font-extrabold text-[#657A52]">
                               {formatIqd(product.price_iqd, language)}
                             </span>
                             <span className="text-[#737373]">· {product.stock_quantity} {copy.stockLabel}</span>
                           </div>
-                          <div className="mt-1 flex items-center gap-1.5 text-[10px]">
-                            <span className="rounded bg-emerald-50 px-1.5 py-0.2 font-semibold text-emerald-800">
+                          <div className="mt-1.5 flex items-center gap-2 text-xs">
+                            <span className="rounded bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-800">
                               {getLocalizedWarranty(product.warranty_period, product.warranty_type, language)}
                             </span>
                             <span className="text-[#737373]">
@@ -558,17 +584,19 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
               </div>
             </div>
 
-            <div className="border-t border-[#EAE7DF] pt-4">
-              <a
-                href={`https://wa.me/${selectedDrawerSeller.whatsapp}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 shadow-sm transition-all"
-              >
-                <MessageSquare className="h-4 w-4" />
-                <span>{copy.whatsappContactSeller} ({selectedDrawerSeller.whatsapp})</span>
-              </a>
-            </div>
+            {selectedDrawerSeller.whatsapp && (
+              <div className="border-t border-[#EAE7DF] pt-4">
+                <a
+                  href={`https://wa.me/${selectedDrawerSeller.whatsapp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700 shadow-sm transition-all"
+                >
+                  <MessageSquare className="h-4 w-4" />
+                  <span>{copy.whatsappContactSeller} ({selectedDrawerSeller.whatsapp})</span>
+                </a>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -578,7 +606,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
           <div className="relative w-full max-w-xl rounded-2xl border border-[#EAE7DF] bg-white p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#EAE7DF] pb-4">
-              <h3 className="text-base font-extrabold text-[#171717]">{t.editSeller}</h3>
+              <h3 className="text-lg font-extrabold text-[#171717]">{t.editSeller}</h3>
               <button
                 onClick={() => setEditingSeller(null)}
                 className="rounded-lg p-1.5 text-[#737373] hover:bg-[#FAF9F6]"
@@ -593,7 +621,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                 if (!editingSeller) return;
                 setIsTranslatingEdit(true);
 
-                let updated = { ...editingSeller };
+                const updated = { ...editingSeller };
                 const baseName = updated.name_ku || updated.name_en || updated.name_ar || '';
                 const needEn = !updated.name_en || updated.name_en.trim() === '' || updated.name_en === baseName;
                 const needAr = !updated.name_ar || updated.name_ar.trim() === '' || updated.name_ar === baseName;
@@ -615,7 +643,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                 }
                 setEditingSeller(null);
               }}
-              className="mt-4 space-y-3.5 text-xs"
+              className="mt-4 space-y-4 text-sm"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -637,9 +665,9 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                           setIsTranslatingEdit(false);
                         }
                       }}
-                      className="flex items-center gap-1 rounded-lg border border-[#657A52]/30 bg-[#657A52]/10 px-2 py-0.5 text-[11px] font-bold text-[#657A52] hover:bg-[#657A52]/20 transition-colors disabled:opacity-50"
+                      className="flex items-center gap-1 rounded-lg border border-[#657A52]/30 bg-[#657A52]/10 px-2.5 py-1 text-xs font-bold text-[#657A52] hover:bg-[#657A52]/20 transition-colors disabled:opacity-50"
                     >
-                      {isTranslatingEdit ? <Loader2 className="h-3 w-3 animate-spin" /> : <Languages className="h-3 w-3" />}
+                      {isTranslatingEdit ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Languages className="h-3.5 w-3.5" />}
                       <span>{copy.translateEnglishArabic}</span>
                     </button>
                   )}
@@ -649,7 +677,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                   dir="rtl"
                   value={editingSeller.name_ku}
                   onChange={(e) => setEditingSeller({ ...editingSeller, name_ku: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs text-[#171717] focus:border-[#657A52] focus:bg-white focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm text-[#171717] focus:border-[#657A52] focus:bg-white focus:outline-none"
                   required
                 />
               </div>
@@ -661,7 +689,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                     type="text"
                     value={editingSeller.name_en}
                     onChange={(e) => setEditingSeller({ ...editingSeller, name_en: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs text-[#171717] focus:border-[#657A52] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm text-[#171717] focus:border-[#657A52] focus:bg-white focus:outline-none"
                     required
                   />
                 </div>
@@ -672,7 +700,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                     dir="rtl"
                     value={editingSeller.name_ar}
                     onChange={(e) => setEditingSeller({ ...editingSeller, name_ar: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs text-[#171717] focus:border-[#657A52] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm text-[#171717] focus:border-[#657A52] focus:bg-white focus:outline-none"
                     required
                   />
                 </div>
@@ -685,7 +713,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                     type="text"
                     value={editingSeller.owner_name}
                     onChange={(e) => setEditingSeller({ ...editingSeller, owner_name: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs text-[#171717] focus:border-[#657A52] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm text-[#171717] focus:border-[#657A52] focus:bg-white focus:outline-none"
                     required
                   />
                 </div>
@@ -694,7 +722,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                   <select
                     value={editingSeller.city}
                     onChange={(e) => setEditingSeller({ ...editingSeller, city: e.target.value as KurdishCity })}
-                    className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs focus:border-[#657A52] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm focus:border-[#657A52] focus:bg-white focus:outline-none"
                   >
                     <option value="Sulaymaniyah">{getLocalizedCity('Sulaymaniyah', language)}</option>
                     <option value="Erbil">{getLocalizedCity('Erbil', language)}</option>
@@ -712,7 +740,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                     type="text"
                     value={editingSeller.phone}
                     onChange={(e) => setEditingSeller({ ...editingSeller, phone: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs text-[#171717] focus:border-[#657A52] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm text-[#171717] focus:border-[#657A52] focus:bg-white focus:outline-none"
                     required
                   />
                 </div>
@@ -722,7 +750,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                     type="text"
                     value={editingSeller.whatsapp}
                     onChange={(e) => setEditingSeller({ ...editingSeller, whatsapp: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs text-[#171717] focus:border-[#657A52] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm text-[#171717] focus:border-[#657A52] focus:bg-white focus:outline-none"
                     required
                   />
                 </div>
@@ -734,7 +762,7 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                   type="text"
                   value={editingSeller.bazaar_name}
                   onChange={(e) => setEditingSeller({ ...editingSeller, bazaar_name: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-xs text-[#171717] focus:border-[#657A52] focus:bg-white focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#EAE7DF] bg-[#FAF9F6] p-2.5 text-sm text-[#171717] focus:border-[#657A52] focus:bg-white focus:outline-none"
                   required
                 />
               </div>
@@ -753,18 +781,18 @@ export function SellersModule({ onOpenNewSeller, onOpenNewProductForSeller }: Se
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 border-t border-[#EAE7DF] pt-4">
+              <div className="flex justify-end gap-2.5 border-t border-[#EAE7DF] pt-4">
                 <button
                   type="button"
                   onClick={() => setEditingSeller(null)}
-                  className="rounded-xl border border-[#EAE7DF] bg-white px-4 py-2 font-semibold text-[#737373] hover:bg-[#FAF9F6]"
+                  className="rounded-xl border border-[#EAE7DF] bg-white px-4 py-2.5 font-semibold text-[#737373] hover:bg-[#FAF9F6]"
                 >
                   {t.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={isTranslatingEdit}
-                  className="flex items-center gap-1.5 rounded-xl bg-[#657A52] px-5 py-2 font-bold text-white hover:bg-[#536543] shadow-sm disabled:opacity-75 transition-all"
+                  className="flex items-center gap-2 rounded-xl bg-[#657A52] px-5 py-2.5 font-bold text-white hover:bg-[#536543] shadow-sm disabled:opacity-75 transition-all"
                 >
                   {isTranslatingEdit ? (
                     <>

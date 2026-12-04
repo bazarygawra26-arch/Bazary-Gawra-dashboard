@@ -151,10 +151,10 @@ export function ImageUploadDropzone({
               <UploadCloud className="h-6 w-6 text-[#171717]" />
             </div>
             <div>
-              <p className="text-xs font-bold text-[#171717]">
+              <p className="text-sm font-bold text-[#171717]">
                 {t.dragDropImages}
               </p>
-              <p className="mt-0.5 text-[11px] text-[#737373]">
+              <p className="mt-1 text-xs text-[#737373]">
                 {t.clickToUpload} (JPG, PNG, WebP)
               </p>
             </div>
@@ -166,10 +166,10 @@ export function ImageUploadDropzone({
       {images.length > 0 && (
         <div>
           <div className="flex items-center justify-between pb-1.5">
-            <span className="text-[11px] font-bold text-[#737373]">
+            <span className="text-xs font-bold text-[#737373]">
               {copy.uploadedPhotos} ({images.length}/{maxFiles})
             </span>
-            <span className="text-[10px] text-[#737373]">
+            <span className="text-xs text-[#737373]">
               {copy.clickStarPrimary}
             </span>
           </div>
@@ -192,8 +192,8 @@ export function ImageUploadDropzone({
 
                   {/* Primary Badge */}
                   {isPrimary && (
-                    <div className="absolute top-1.5 start-1.5 flex items-center gap-0.5 rounded-md bg-[#657A52] px-1.5 py-0.5 text-[9px] font-extrabold text-white shadow-xs">
-                      <Star className="h-2.5 w-2.5 fill-current" />
+                    <div className="absolute top-1.5 start-1.5 flex items-center gap-1 rounded-md bg-[#657A52] px-2 py-0.5 text-xs font-extrabold text-white shadow-xs">
+                      <Star className="h-3 w-3 fill-current" />
                       <span>{t.primaryImageBadge}</span>
                     </div>
                   )}
@@ -238,7 +238,7 @@ export function ImageUploadDropzone({
                 className="flex aspect-square flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#EAE7DF] bg-[#FAF9F6] text-[#737373] hover:border-[#657A52] hover:text-[#657A52] transition-colors"
               >
                 <Plus className="h-5 w-5" />
-                <span className="mt-1 text-[10px] font-bold">
+                <span className="mt-1 text-xs font-bold">
                   {copy.addButton}
                 </span>
               </button>
@@ -248,11 +248,11 @@ export function ImageUploadDropzone({
       )}
 
       {/* Alternative Options: Presets & URL link toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EAE7DF]/70 pt-2 text-[11px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EAE7DF]/70 pt-2.5 text-xs">
         <button
           type="button"
           onClick={() => setShowPresets(!showPresets)}
-          className="flex items-center gap-1 font-semibold text-[#657A52] hover:underline"
+          className="flex items-center gap-1.5 font-semibold text-[#657A52] hover:underline"
         >
           <Sparkles className="h-3.5 w-3.5" />
           <span>{t.presetImagesLabel}</span>
@@ -261,7 +261,7 @@ export function ImageUploadDropzone({
         <button
           type="button"
           onClick={() => setShowUrlInput(!showUrlInput)}
-          className="flex items-center gap-1 font-medium text-[#737373] hover:text-[#171717]"
+          className="flex items-center gap-1.5 font-medium text-[#737373] hover:text-[#171717]"
         >
           <LinkIcon className="h-3.5 w-3.5" />
           <span>{t.pasteUrlInstead}</span>
@@ -271,7 +271,7 @@ export function ImageUploadDropzone({
       {/* Curated Presets Accordion */}
       {showPresets && (
         <div className="rounded-xl border border-[#EAE7DF] bg-white p-3 shadow-xs">
-          <p className="text-[10px] font-bold text-[#737373] mb-2">
+          <p className="text-xs font-bold text-[#737373] mb-2">
             {copy.selectPresetForTest}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
@@ -280,7 +280,7 @@ export function ImageUploadDropzone({
                 key={preset.category}
                 type="button"
                 onClick={() => handleSelectPreset(preset.images)}
-                className="flex items-center gap-2 rounded-lg border border-[#EAE7DF] p-1.5 text-start hover:border-[#F4B942] hover:bg-[#FAF9F6] transition-colors"
+                className="flex items-center gap-2 rounded-lg border border-[#EAE7DF] p-2 text-start hover:border-[#F4B942] hover:bg-[#FAF9F6] transition-colors"
               >
                 <img
                   src={preset.url}
@@ -288,10 +288,10 @@ export function ImageUploadDropzone({
                   className="h-9 w-9 rounded-md object-cover border border-[#EAE7DF]"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-bold text-[#171717] truncate">
+                  <p className="text-xs font-bold text-[#171717] truncate">
                     {language === 'ku' ? preset.label_ku : language === 'ar' ? preset.label_ar : preset.label_en}
                   </p>
-                  <p className="text-[9px] text-[#737373]">
+                  <p className="text-xs text-[#737373]">
                     {preset.images.length} {copy.photos}
                   </p>
                 </div>
@@ -309,11 +309,11 @@ export function ImageUploadDropzone({
             value={manualUrl}
             onChange={(e) => setManualUrl(e.target.value)}
             placeholder={t.imageUrlPlaceholder}
-            className="flex-1 rounded-xl border border-[#EAE7DF] bg-white p-2 text-xs text-[#171717] focus:border-[#F4B942] focus:outline-none"
+            className="flex-1 rounded-xl border border-[#EAE7DF] bg-white p-2.5 text-sm text-[#171717] focus:border-[#F4B942] focus:outline-none"
           />
           <button
             type="submit"
-            className="rounded-xl bg-[#171717] px-3 py-2 text-xs font-bold text-white hover:bg-[#333]"
+            className="rounded-xl bg-[#171717] px-4 py-2 text-sm font-bold text-white hover:bg-[#333]"
           >
             {copy.addButton}
           </button>
