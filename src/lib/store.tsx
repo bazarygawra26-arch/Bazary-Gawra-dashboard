@@ -464,6 +464,15 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const recheckSupabase = async () => {
+    const res = await checkSupabaseHealth();
+    setIsSupabaseLive(res.connected);
+    setSupabaseMessage(res.message);
+    if (res.connected) {
+      await loadDataFromSupabase();
+    }
+  };
+
   // Mount check and load
   useEffect(() => {
     let isMounted = true;
